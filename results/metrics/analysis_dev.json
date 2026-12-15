@@ -126,63 +126,63 @@
   },
   "pool_sel": {
    "duration": [
-    0.2934,
+    0.3023,
     49
    ],
    "order": [
-    0.3109,
+    0.3718,
     19
    ],
    "none": [
-    0.24,
+    0.2915,
     29
    ],
    "timeline": [
-    0.3198,
+    0.3528,
     104
    ],
    "when": [
-    0.3704,
+    0.3527,
     115
    ],
    "causation_analysis": [
-    0.3894,
+    0.4636,
     3
    ],
    "before_after": [
-    0.3145,
+    0.364,
     13
    ],
    "after": [
-    0.375,
+    0.5067,
     2
    ],
    "ongoing_status": [
-    0.3365,
+    0.3598,
     56
    ],
    "period_definition": [
-    0.3149,
+    0.3294,
     95
    ],
    "trends_changes_and_cross_period": [
-    0.4159,
+    0.3939,
     2
    ],
    "event_verification_and_authenticity": [
-    0.488,
+    0.5118,
     16
    ],
    "historical_attribution_and_context": [
-    0.4837,
+    0.5967,
     2
    ],
    "origins_evolution_comparative_analysis": [
-    0.4388,
+    0.4941,
     13
    ],
    "event_analysis_and_localization": [
-    0.5805,
+    0.7542,
     1
    ]
   },
@@ -255,5 +255,9 @@
   "window_hit_when_gold_has_year": 0.755,
   "gold_with_year": 220,
   "avg_events": 2.23
+ },
+ "final_round": {
+  "1a": "v2",
+  "1b": "v3"
  }
 }

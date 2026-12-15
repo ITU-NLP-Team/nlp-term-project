@@ -42,6 +42,20 @@ ranked list of 100 documents (prompts in Appendix~\ref{app:prompts}):
   \item \textbf{Dense} (passages, document vectors) and the \textbf{metadata index}.
 \end{itemize}
 
+\paragraph{RAG paradigms.} Three further channels follow common retrieval-augmented generation
+designs, on the same corpus and depth. \emph{LLM wiki}: an Obsidian-style knowledge base per
+domain, built from the metadata (entities, events, keywords and topics shared by $\geq$3
+documents; $\leq$3{,}300 pages per domain, 40.8k in total). Qwen3-8B writes each concept,
+entity, technology, event or summary page from six documents spread over time, with
+\texttt{[[links]]} to co-occurring pages and the documents it cites; an index, log and lint
+script complete the vault. A question retrieves pages (BM25 $\oplus$ dense), optionally one link
+hop further, and their cited documents are re-scored by BM25 and dense. \emph{Graph RAG}:
+personalised PageRank over the document--entity/event graph of the metadata, seeded from the
+question's (and its neighbouring events') entities. \emph{Agentic RAG}: starting from ReasonIR $\oplus$ neighbouring
+events (1b: the step's ReasonIR run), for two rounds Qwen3-8B reads the top results, marks the relevant ones, names the
+missing evidence and writes three new queries (BM25 $\oplus$ dense each); all runs, with the
+start run and the marked documents weighted $\times$2, are fused with RRF.
+
 \subsection{Pool and Reranking}
 \label{sec:pool}
 Channels are fused with weighted RRF, $s(d){=}\sum_c w_c/(60{+}\mathrm{rank}_c(d))$. Channels and
@@ -50,8 +64,9 @@ nDCG@10, separately for 1a and 1b. The pool's top-100 is reranked pointwise and 
 pool by RRF. A candidate is shown as ``[first--last year] title $|$ best BM25 passage''. We
 compare encoder \emph{cross-encoders} (MiniLM-L12, \citealp{wang2020minilm}; BGE-reranker-v2-m3,
 \citealp{chen2024bgem3}) with decoder LLM rerankers, Qwen3-Reranker 0.6B and 4B
-\citep{zhang2025qwen3emb}, whose instruction states RETECO's notion of relevance; the reranker
-with the best train score is used. In 1b, a step is retrieved with ``title + step'' and shares
+\citep{zhang2025qwen3emb}, whose instruction states RETECO's notion of relevance. A reranker either rescores the
+selected pool's top-100, or its ranking of the BM25 $\oplus$ dense top-100 is fused with the
+pool (\emph{late}); the variant with the best train score is used. In 1b, a step is retrieved with ``title + step'' and shares
 its question's expansions.
 
 \paragraph{Time-matching ablations.} Not part of the final system: a rule-based year extractor

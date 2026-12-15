@@ -25,8 +25,8 @@ BM25, passages + MaxP & 18.5 & 20.2 \\
 Dense (Qwen3-Emb.-0.6B) & 25.1 & 26.8 \\
 ReasonIR-8B, passages & 26.0 & 27.6 \\
 ReasonIR-8B + Qwen3-8B reasoning & 27.0 & 27.1 \\
-Hybrid pool & 30.3 & 32.5 \\
-\textbf{\sys (final)} & 33.4 & 33.2 \\
+Hybrid pool & 32.2 & 33.6 \\
+\textbf{\sys (final)} & 33.4 & 33.4 \\
 \bottomrule
 \end{tabular}
 \caption{nDCG@10 ($\times$100) on all 1{,}730 TEMPO questions (1a) and 3{,}976 steps (1b, \emph{Query+Step} on the leaderboard), i.e.\ RETECO train $+$ dev. Leaderboard numbers are copied from \citet{abdallah2026tempo}; underlined: best single retriever. Caveats: our runs use the deduplicated RETECO~v1.1 corpora (1.17M documents vs.\ 1.65M), and the train part of our numbers was used for selection.}

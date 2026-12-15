@@ -935,6 +935,302 @@ STAGES["rir"] = _rir_stage(False)
 STAGES["rir_reason"] = _rir_stage(True)
 
 
+# ------------------------------------- large open LLMs (transformers) ----
+# Reasoning for ReasonIR written by larger and newer open models. They run in the second
+# environment (transformers 5, CUDA 12.6 torch; see llm/hf_chat.py), sharded over A100s.
+BIG_LLMS = {
+    "q4": "Qwen4-35B-A3B",
+    "gemma4": "gemma-4-31B-it-qat-w4a16-ct",
+    "muse": "Muse-Glimmer-30B",
+}
+
+
+def big_llm(tag: str):
+    key = f"big_{tag}"
+    if key not in _MODELS:
+        from .llm.hf_chat import HFChat
+
+        root = Path(os.getenv("CF_MODELS", "/ari/users/asonkur/chronofuse/models"))
+        _MODELS[key] = HFChat(str(root / BIG_LLMS[tag]))
+    return _MODELS[key]
+
+
+def _reason_big_stage(tag: str) -> StageFn:
+    def fn(ctx, topics, split, sub):
+        from .retrieval.reasonir import REASON_PROMPT
+
+        parents = _parent_queries(topics)
+        convs = [
+            [{"role": "user", "content": REASON_PROMPT.format(query=q.text[:3000])}]
+            for q in parents.values()
+        ]
+        outs = big_llm(tag).chat_many(convs, max_tokens=600)
+        r = {qid: " ".join(o.split()[:350]) for qid, o in zip(parents, outs)}
+        return {t.qid: {"reasoning": r[t.query.id]} for t in topics}
+
+    return fn
+
+
+def _rir_big_stage(tag: str) -> StageFn:
+    def fn(ctx, topics, split, sub):
+        from .retrieval.reasonir import load_corpus_emb
+
+        rs = need(ctx, split, sub, f"reason_{tag}")
+        pids, emb = load_corpus_emb(ctx.domain)
+        q = model("rir").queries(
+            [rir_query(t, (rs.get(t.qid) or {}).get("reasoning", "")) for t in topics]
+        )
+        ds = DenseSearcher(pids, emb)
+        out = {t.qid: [[d, round(s, 5)] for d, s in ds.search(qv)] for t, qv in zip(topics, q)}
+        del ds, emb
+        return out
+
+    return fn
+
+
+for _t in BIG_LLMS:
+    STAGES[f"reason_{_t}"] = _reason_big_stage(_t)
+    STAGES[f"rir_reason_{_t}"] = _rir_big_stage(_t)
+
+
+# ------------------------------------------------------- LLM wiki RAG ----
+def _doc_mask(ctx: DomainContext, docs) -> tuple[np.ndarray, np.ndarray]:
+    """(BM25 passage mask as float32, dense passage mask as bool) for a set of documents."""
+    pdoc, _ = ctx.bm25.passage_doc_index()
+    keep = np.zeros(len(ctx.doc_index), dtype=bool)
+    keep[[ctx.doc_index[d] for d in docs if d in ctx.doc_index]] = True
+    return keep[pdoc].astype(np.float32), keep
+
+
+def _wiki_stage(hops: int) -> StageFn:
+    def fn(ctx, topics, split, sub):
+        from .wiki.kb import WikiIndex
+
+        enc = model("embed")
+        wi = WikiIndex(ctx.domain, enc)
+        ctx.bm25  # noqa: B018 - sets ctx.doc_index
+        pids, emb = passage_embeddings(ctx)
+        pd = np.fromiter((ctx.doc_index[p.rsplit("#", 1)[0]] for p in pids), np.int64, len(pids))
+        ds = DenseSearcher(pids, emb)
+        qv = enc.queries([rerank_query(t) for t in topics])
+        out = {}
+        for t, v in zip(topics, qv):
+            pages = wi.pages(t.text, v, 8)
+            if hops:
+                pages = wi.expand(pages, hops)
+            votes = wi.doc_votes(pages)
+            if not votes:
+                out[t.qid] = []
+                continue
+            cand = [d for d, _ in votes[:2000]]
+            bm_mask, doc_keep = _doc_mask(ctx, cand)
+            runs = {
+                "votes": votes[:DEPTH],
+                "bm25": ctx.bm25.search_weighted(ctx.bm25.query_weights(t.text), DEPTH, bm_mask),
+                "dense": ds.search(v, mask=doc_keep[pd]),
+            }
+            out[t.qid] = [[d, round(s, 6)] for d, s in rrf(runs, top=DEPTH)]
+        del ds
+        return out
+
+    return fn
+
+
+STAGES["wiki"] = _wiki_stage(0)  # question -> wiki pages -> cited documents
+STAGES["wiki_graph"] = _wiki_stage(1)  # + one hop along the pages' [[links]]
+
+
+# ------------------------------------------------------------ graph RAG ----
+def _meta_graph(ctx: DomainContext):
+    """Bipartite document–key graph over the small LLM's entities, events and keywords."""
+    key = ("mgraph", ctx.domain)
+    if key in _MEMO:
+        return _MEMO[key]
+    import scipy.sparse as sp
+
+    from .wiki.kb import _ok_key, norm
+
+    m = _doc_meta(ctx)
+    _, docs = ctx.bm25.passage_doc_index()
+    max_df = max(30, int(0.03 * len(docs)))
+    kid: dict[str, int] = {}
+    rows, cols = [], []
+    for i, d in enumerate(docs):
+        r = m.get(d) or {}
+        for s in set(norm(x) for x in r.get("en", []) + r.get("ev", []) + r.get("kw", [])):
+            if _ok_key(s):
+                rows.append(i)
+                cols.append(kid.setdefault(s, len(kid)))
+    a = sp.csr_matrix((np.ones(len(rows), np.float32), (rows, cols)), (len(docs), len(kid)))
+    df = np.asarray(a.sum(0)).ravel()
+    a = a[:, (df >= 2) & (df <= max_df)].tocsr()
+    names = np.array(list(kid))[(df >= 2) & (df <= max_df)]
+    from .indexing.bm25_index import BM25Index
+
+    kidx = BM25Index().build([f"{i}#0" for i in range(len(names))], list(names))
+    _MEMO[key] = (a, names, kidx, docs)
+    return _MEMO[key]
+
+
+def _ppr(a, seed: np.ndarray, alpha: float = 0.85, iters: int = 4) -> np.ndarray:
+    """Personalised PageRank on a bipartite doc–key graph, restarting at the seed keys."""
+    dk = a.multiply(1 / np.maximum(a.sum(1), 1)).tocsr()  # doc -> key
+    kd = a.T.multiply(1 / np.maximum(a.sum(0).T, 1)).tocsr()  # key -> doc
+    k = seed.copy()
+    d = np.zeros(a.shape[0], np.float32)
+    for _ in range(iters):
+        d = kd.T @ k
+        k = alpha * (dk.T @ d) + (1 - alpha) * seed
+    return kd.T @ k
+
+
+def _graph_stage(with_nbr: bool) -> StageFn:
+    def fn(ctx, topics, split, sub):
+        from .metadata.llm_meta import meta_terms
+
+        a, names, kidx, docs = _meta_graph(ctx)
+        qm = need(ctx, split, sub, "qmeta")
+        ex = need(ctx, split, sub, "nbr") if with_nbr else {}
+        out = {}
+        for t in topics:
+            text = f"{t.text} {meta_terms(qm.get(t.qid))}"
+            seeds = {}
+            for s in [text] + (_nbr_queries(ex.get(t.qid, {})) if with_nbr else []):
+                for r, (i, _) in enumerate(kidx.search_weighted(kidx.query_weights(s), 10)):
+                    seeds[int(i)] = seeds.get(int(i), 0.0) + 1 / (60 + r)
+            if not seeds:
+                out[t.qid] = []
+                continue
+            seed = np.zeros(len(names), np.float32)
+            seed[list(seeds)] = list(seeds.values())
+            seed /= seed.sum()
+            s = _ppr(a, seed)
+            top = np.argpartition(-s, min(DEPTH, len(s) - 1))[:DEPTH]
+            top = top[np.argsort(-s[top])]
+            out[t.qid] = [[docs[i], round(float(s[i]), 8)] for i in top if s[i] > 0]
+        return out
+
+    return fn
+
+
+STAGES["graph"] = _graph_stage(False)  # GraphRAG-style: question entities -> PPR -> documents
+STAGES["graph_nbr"] = _graph_stage(True)  # seeds also from the neighbouring events
+
+
+# ---------------------------------------------------------- agentic RAG ----
+AGENT_SYSTEM = """You are a search agent collecting evidence for a time-sensitive question \
+from a StackExchange forum. You see the question, the searches made so far and the top new \
+results. Return ONLY a JSON object with these keys:
+"relevant": numbers of the results that contain useful evidence
+"missing": one sentence on what evidence is still missing (events, periods, mechanisms)
+"queries": 3 new short search queries that would find the missing evidence; name specific \
+events, people, products and years"""
+
+AGENT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "relevant": {"type": "array", "items": {"type": "integer"}},
+        "missing": {"type": "string"},
+        "queries": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["relevant", "missing", "queries"],
+}
+
+
+def _agent_messages(q: Query, history: list[str], shown: list[tuple[str, str]]) -> list[dict]:
+    user = "Question:\n" + q.text[:1500]
+    if history:
+        user += "\n\nSearches so far:\n" + "\n".join(f"- {h}" for h in history)
+    user += "\n\nTop new results:\n" + "\n".join(
+        f"[{i}] {text}" for i, (_, text) in enumerate(shown, 1)
+    )
+    return [{"role": "system", "content": AGENT_SYSTEM}, {"role": "user", "content": user}]
+
+
+@stage("agentic")  # two rounds of LLM read -> reflect -> re-query (BM25 ⊕ dense per query)
+def st_agentic(ctx, topics, split, sub, rounds: int = 2, show: int = 5):
+    from .metadata.llm_meta import _loads
+
+    llm = model("llm")
+    enc = model("embed")
+    parents = _parent_queries(topics)
+    base_1a = {c: need(ctx, split, "1a", c) for c in ("rir", "nbr_hybrid")}
+    base = {qid: rrf({c: r.get(qid, []) for c, r in base_1a.items()}, top=DEPTH) for qid in parents}
+    pids, emb = passage_embeddings(ctx)
+    ds = DenseSearcher(pids, emb)
+    runs: dict[str, dict[str, list]] = {qid: {} for qid in parents}
+    seen = {qid: set() for qid in parents}
+    history: dict[str, list[str]] = {qid: [] for qid in parents}
+    relevant: dict[str, list[str]] = {qid: [] for qid in parents}
+    frontier = {qid: [d for d, _ in base[qid]] for qid in parents}
+    for rnd in range(rounds):
+        shown = {}
+        for qid in parents:
+            ds_ = [d for d in frontier[qid] if d not in seen[qid]][:show]
+            seen[qid].update(ds_)
+            texts = ctx.store.get_many(ds_)
+            shown[qid] = [
+                (
+                    d,
+                    f"{ctx.profiles[d].title[:100] if d in ctx.profiles else ''} | "
+                    + " ".join((texts.get(d) or "").split()[:60]),
+                )
+                for d in ds_
+            ]
+        convs = [_agent_messages(parents[qid], history[qid], shown[qid]) for qid in parents]
+        outs = llm.chat_many(convs, max_tokens=300, schema=AGENT_SCHEMA)
+        new_q: dict[str, list[str]] = {}
+        for qid, o in zip(parents, outs):
+            try:
+                d = _loads(o)
+            except Exception:  # noqa: BLE001
+                d = {}
+            d = d if isinstance(d, dict) else {}
+            for i in d.get("relevant") or []:
+                if isinstance(i, int) and 1 <= i <= len(shown[qid]):
+                    relevant[qid].append(shown[qid][i - 1][0])
+            qs = [str(x)[:200] for x in (d.get("queries") or []) if str(x).strip()][:3]
+            new_q[qid] = qs
+            history[qid] += qs
+        flat = [(qid, s) for qid, qs in new_q.items() for s in qs]
+        vecs = enc.queries([s for _, s in flat]) if flat else []
+        merged: dict[str, dict] = {qid: {} for qid in parents}
+        for (qid, s), v in zip(flat, vecs):
+            r = rrf(
+                {
+                    "bm25": ctx.bm25.search_weighted(ctx.bm25.query_weights(s), DEPTH),
+                    "dense": ds.search(v),
+                },
+                top=DEPTH,
+            )
+            key = f"r{rnd}_{len(runs[qid])}"
+            runs[qid][key] = r
+            merged[qid][key] = r
+        frontier = {
+            qid: [d for d, _ in rrf(merged[qid], top=50)] if merged[qid] else [] for qid in parents
+        }
+    del ds
+    own = need(ctx, split, sub, "rir") if sub == "1b" else {}
+    out = {}
+    for t in topics:
+        qid = t.query.id
+        rs = {"base": own.get(t.qid, []) if sub == "1b" else base[qid], **runs[qid]}
+        if relevant[qid]:
+            rs["relevant"] = [(d, 1.0) for d in dict.fromkeys(relevant[qid])]
+        out[t.qid] = [
+            [d, round(s, 6)] for d, s in rrf(rs, {"base": 2.0, "relevant": 2.0}, top=DEPTH)
+        ]
+    if sub == "1a":  # what the agent asked and kept, for analysis
+        save_stage(
+            ctx.domain,
+            split,
+            sub,
+            "agentic_trace",
+            {q: {"queries": history[q], "relevant": relevant[q]} for q in parents},
+        )
+    return out
+
+
 # ------------------------------------------------- first-stage pools ----
 SELECTION = "results/metrics/pool_selection.json"
 POOL_A = ["bm25", "dense"]  # fixed hybrid pool: rerankers are compared on it
@@ -981,10 +1277,15 @@ def _rerank_stage(name: str, pool_stage: str, top_n: int = DEPTH) -> StageFn:
             raise RuntimeError(f"{pool_stage} missing for {ctx.domain}/{split}_{sub}")
         # A (topic, document) score does not depend on the pool: reuse the scores computed on
         # the BM25 ⊕ dense pool and only score documents that are new in this pool.
-        known = {}
+        known: dict[str, dict] = {}
         if pool_stage != "pool":
-            prev = load_stage(ctx.domain, split, sub, name) or {}
-            known = {q: dict(map(tuple, r)) for q, r in prev.items()}
+            for prev_name in (
+                name,
+                *(f"{name}@sel{v}" for v in ("", "_v1", "_v2")),
+            ):  # earlier pools
+                prev = load_stage(ctx.domain, split, sub, prev_name) or {}
+                for q, r in prev.items():
+                    known.setdefault(q, {}).update(map(tuple, r))
         out, n_new = {}, 0
         t0 = time.time()
         for t in topics:

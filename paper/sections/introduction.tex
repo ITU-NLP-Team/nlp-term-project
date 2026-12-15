@@ -18,10 +18,11 @@ behind a question, often without repeating its dates.
 \sys is built on that observation. It retrieves 200-word passages, which alone lifts BM25 from
 \rOfficialA{} to \rBmA{} (1a); adds a dense embedder and a reasoning-trained retriever
 (ReasonIR-8B); lets an LLM expand each question with a hypothetical answer, sub-queries and the
-events \emph{neighbouring} it; fuses the channels selected on train; and reranks the top-100
-with a decoder LLM. It reaches \rFinalA{} (1a) and \rFinalB{} (1b) nDCG@10 on dev, and
+events \emph{neighbouring} it; lets an LLM agent search again for missing evidence; fuses
+the channels selected on train; and reranks the top-100. It reaches \rFinalA{} (1a) and \rFinalB{} (1b) nDCG@10 on dev, and
 \pooledFinalA{} on all 1{,}730 TEMPO questions, above all twelve retrievers on the TEMPO
 leaderboard (Table~\ref{tab:tempo}). Our contributions are (i)~a system evaluated on all 13
 domains without sub-sampling, (ii)~evidence that date matching is not a useful relevance signal
-on TEMPO, and (iii)~a comparison of encoder cross-encoders and decoder LLM rerankers on the same
+on TEMPO, (iii)~a comparison of RAG designs (vector, metadata-enriched, graph, LLM wiki, agentic) on
+one corpus, and (iv)~of encoder cross-encoders and decoder LLM rerankers on the same
 candidates. Code is open.\footnote{\url{https://github.com/ITU-NLP-Team/nlp-term-project}}

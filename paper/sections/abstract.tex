@@ -4,8 +4,10 @@ for the period and events a question depends on. We describe \sys, our system fo
 sub-tracks of RETECO Track~1 (SemEval-2027 Task~1), evaluated on all 13 domains and 1.17M
 documents. \sys retrieves 200-word passages with BM25, a dense embedder and a reasoning-trained
 retriever (ReasonIR-8B), expands each question with an LLM---a hypothetical answer, sub-queries,
-the events \emph{neighbouring} the question, and free-text reasoning---fuses the channels chosen
-on train, and reranks the top-100 with a decoder LLM. Matching dates, by contrast, does not
+the events \emph{neighbouring} the question, and free-text reasoning---lets an LLM agent search
+for missing evidence, fuses the channels chosen on train, and reranks the top-100. On the same
+corpus, agentic RAG is the strongest single channel, while an Obsidian-style LLM wiki and graph
+RAG over LLM-extracted entities fall far below plain vector retrieval. Matching dates, by contrast, does not
 help, even when periods are inferred by an LLM for every document and question: gold documents
 mention the question's years \emph{less} often than the non-relevant documents BM25 ranks
 highly. With every choice made on train, \sys reaches \rFinalA{} (1a) and \rFinalB{} (1b)

@@ -39,8 +39,16 @@
 & Neighbouring events (BM25) & .229$^{\dagger}$ & .630 & .229 & .732 \\
 & Neighbouring events (BM25 $\oplus$ dense) & .278$^{\dagger}$ & .750 & .269$^{\dagger}$ & .819 \\
 \midrule
+\multicolumn{6}{l}{\textit{rag}} \\
+& LLM wiki (pages $\rightarrow$ cited documents) & .123$^{\dagger}$ & .385 & .143$^{\dagger}$ & .406 \\
+& LLM wiki + [[link]] hop & .151$^{\dagger}$ & .492 & .169$^{\dagger}$ & .494 \\
+& Dense $\oplus$ LLM wiki & .179$^{\dagger}$ & .720 & .197$^{\dagger}$ & .771 \\
+& Graph RAG over LLM entities/events (PPR) & .048$^{\dagger}$ & .271 & .043$^{\dagger}$ & .328 \\
+& Graph RAG, + neighbouring-event seeds & .050$^{\dagger}$ & .273 & .053$^{\dagger}$ & .337 \\
+& Agentic RAG (2 search rounds) & .359$^{\dagger}$ & .784 & .359$^{\dagger}$ & .861 \\
+\midrule
 \multicolumn{6}{l}{\textit{Train-selected hybrid pool}} \\
-& Train-selected pool (weighted RRF) & .346$^{\dagger}$ & .783 & .349$^{\dagger}$ & .873 \\
+& Train-selected pool (weighted RRF) & .368$^{\dagger}$ & .782 & .364$^{\dagger}$ & .885 \\
 \midrule
 \multicolumn{6}{l}{\textit{Rerankers on the BM25 $\oplus$ dense top-100}} \\
 & $\rightarrow$ MiniLM-L12 (cross-encoder) & .179$^{\dagger}$ & .697 & .233$^{\dagger}$ & .773 \\
@@ -49,10 +57,8 @@
 & $\rightarrow$ Qwen3-Reranker-4B (cross-decoder) & .352$^{\dagger}$ & .697 & -- & -- \\
 \midrule
 \multicolumn{6}{l}{\textit{Rerankers on the pool's top-100, fused with the pool (final)}} \\
-& BGE-reranker-v2-m3 & .307$^{\dagger}$ & .783 & .357$^{\dagger}$ & .873 \\
-& Qwen3-Reranker-0.6B & .351$^{\dagger}$ & .783 & \textbf{.371$^{\dagger}$} & .873 \\
-& Qwen3-Reranker-4B & \textbf{.387$^{\dagger}$} & .783 & -- & -- \\
-& \textbf{\sys} (train-selected reranker) & \textbf{.387$^{\dagger}$} & .783 & \textbf{.371$^{\dagger}$} & .873 \\
+& Qwen3-Reranker-0.6B & .361$^{\dagger}$ & .782 & \textbf{.376$^{\dagger}$} & .885 \\
+& \textbf{\sys} (train-selected reranker) & \textbf{.387$^{\dagger}$} & .783 & .365$^{\dagger}$ & .871 \\
 \bottomrule
 \end{tabular}
 \caption{Macro nDCG@10 and recall@100 on the RETECO Track~1 \textbf{dev} split (13 domains, v1.1). Hyper-parameters, the pool composition and the reranker were selected on \textbf{train}. $^{\dagger}$: different from our passage BM25 at $p<0.05$ (paired randomisation test over queries/steps). $\oplus$: reciprocal rank fusion. --: not run (the 4B reranker on 1b, see \S\ref{sec:setup}).}

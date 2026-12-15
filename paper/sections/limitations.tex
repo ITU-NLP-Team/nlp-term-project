@@ -11,7 +11,7 @@ averages with a pooled significance test and select every configuration on train
 and the retrievers (0.6B, 8B) are open models of moderate size; a stronger LLM may change the
 ranking of components, in particular for the reasoning given to ReasonIR, where GPT-4o's
 reasoning is reported to add far more than ours. GPU time on a shared cluster bounded the
-reranking study: the 4B reranker was not run on 1b's train steps or on the pool with agentic RAG, and
+reranking study: the 4B reranker was not run on 1b's train steps, and
 reasoning from larger open models (Qwen4-35B-A3B, Gemma-4-31B, Muse-Glimmer-30B, run with
 transformers over several A100s) stopped when the project's allocation ran out, so they are
 not reported. LLM components add latency and depend on a specific model version; all LLM outputs

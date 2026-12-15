@@ -51,3 +51,4 @@ mamba*
 
 # derived archive (rebuild from paper/)
 reports/*.zip
+kaggle_package/

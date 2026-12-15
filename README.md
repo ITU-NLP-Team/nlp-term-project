@@ -40,6 +40,7 @@ Every choice (RM3 α, prior λ, pool channels and weights, final reranker) is se
 | LLM wiki + one `[[link]]` hop | .151 | .169 |
 | Agentic RAG (Qwen3-8B, 2 read–reflect–search rounds) | .359 | .359 |
 | Train-selected hybrid pool without / with agentic RAG | .346 / .368 | .349 / .364 |
+| Same pools, top-100 rescored by Qwen3-Reranker-4B (w/o / with agentic) | .387 / .377 | – |
 | BM25 ⊕ dense top-100 → Qwen3-Reranker-4B (cross-decoder) | .352 | – |
 | **ChronoFuse** (train-selected final: 1a 4B rerank of the pool w/o agentic; 1b agentic pool ⊕ BGE) | **.387** | **.365** |
 
@@ -132,6 +133,8 @@ python -m chronofuse.bench stage --split train dev --subtrack 1a 1b \
 # reasoning from larger open LLMs (transformers 5 env, sharded over A100s; dev only)
 CF_MODELS=/path/to/models python -m chronofuse.bench stage --split dev --subtrack 1a 1b \
   --stage reason_q4 reason_gemma4 reason_muse rir_reason_q4 rir_reason_gemma4 rir_reason_muse
+# 4B reranker on the selected pool without a cluster GPU: export pairs, score them on Kaggle,
+# import (scripts/kaggle_rerank/README.md)
 # 3) train-side selection, selected pool, reports, paper tables
 python -m chronofuse.bench select
 python -m chronofuse.bench stage --split train dev --subtrack 1a 1b --stage pool_sel

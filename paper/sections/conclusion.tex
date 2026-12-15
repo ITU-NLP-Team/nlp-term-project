@@ -8,7 +8,7 @@ less often than what BM25 already ranks highly, so year filters, priors and grap
 whether dates come from rules or an LLM. (3)~Semantics helps: a reasoning-trained retriever is
 the strongest single channel, and LLM expansions, above all neighbouring events, add complementary
 candidates. (4)~Among RAG designs, an agent that reads results and searches again is the strongest
-channel, whereas entity-centred structure (an LLM wiki, an entity graph) locates topics but
+channel, though the 4B reranker recovers its gain on 1a, whereas entity-centred structure (an LLM wiki, an entity graph) locates topics but
 cannot rank documents. (5)~Decoder LLM rerankers clearly beat encoder cross-encoders. The largest remaining
 gap is the quality of the reasoning given to the reasoning-trained retriever; stronger reasoning,
 a reranker fine-tuned on TEMPO's train judgments and the 4B reranker for steps are next.

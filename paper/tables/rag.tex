@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Channel} & \textbf{1a} & \textbf{1b} & \textbf{R@100 1a} \\
+\midrule
+Classic vector RAG (Qwen3-Embedding) & .297$^{\dagger}$ & .314$^{\dagger}$ & .710 \\
+Metadata-enriched (LLM entities, events) & .184$^{\dagger}$ & .196$^{\dagger}$ & .587 \\
+Graph RAG (entity graph, PPR) & .048$^{\dagger}$ & .043$^{\dagger}$ & .271 \\
+\quad + neighbouring-event seeds & .050$^{\dagger}$ & .053$^{\dagger}$ & .273 \\
+LLM wiki (Obsidian pages) & .123$^{\dagger}$ & .143$^{\dagger}$ & .385 \\
+\quad + one [[link]] hop & .151$^{\dagger}$ & .169$^{\dagger}$ & .492 \\
+Vector RAG $\oplus$ LLM wiki & .179$^{\dagger}$ & .197$^{\dagger}$ & .720 \\
+Agentic RAG (2 rounds, Qwen3-8B) & .359$^{\dagger}$ & .359$^{\dagger}$ & .784 \\
+\midrule
+ReasonIR-8B & .315$^{\dagger}$ & .326$^{\dagger}$ & .762 \\
+\quad + Qwen3-8B reasoning & .336$^{\dagger}$ & .321$^{\dagger}$ & .745 \\
+\bottomrule
+\end{tabular}}
+\caption{RAG paradigms on the same corpus and candidate depth (top-100), with ReasonIR for reference. Macro nDCG@10, dev; $^{\dagger}$: different from passage BM25 at $p<0.05$.}
+\label{tab:rag}
+\end{table}

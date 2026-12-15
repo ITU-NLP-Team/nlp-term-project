@@ -14,4 +14,4 @@ permutations, \citealp{smucker2007significance}).
 (Appendix~\ref{app:hparams}). GPU work ran on the UHeM Altay cluster at Istanbul Technical
 University, on nodes with four NVIDIA A100 80\,GB GPUs; the most expensive stage, embedding
 2.41M passages with ReasonIR-8B, took 20 A100-hours (Table~\ref{tab:compute}). The 4B reranker
-was not run on the 2{,}762 train steps of 1b, so it is a candidate for 1a only.
+was not run on the 2{,}762 train steps of 1b, nor on the top-100 of the pool with agentic RAG.

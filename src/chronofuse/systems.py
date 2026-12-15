@@ -237,6 +237,16 @@ CHANNELS = [
     # ReasonIR-8B, plain and with LLM-reasoning queries
     "rir",
     "rir_reason",
+    # RAG paradigms over the same corpus: LLM wiki, graph RAG over LLM metadata, agentic RAG
+    "wiki",
+    "wiki_graph",
+    "graph",
+    "graph_nbr",
+    "agentic",
+    # ReasonIR with reasoning from larger / newer open LLMs
+    "rir_reason_q4",
+    "rir_reason_gemma4",
+    "rir_reason_muse",
 ]
 META = ["bm25", "dense", "meta_kw", "meta_field", "meta_tf_bm25", "meta_tf_dense"]
 
@@ -310,6 +320,34 @@ SYSTEMS: list[tuple[str, str, str, SystemFn | None, dict]] = [
         "dense",
         "ReasonIR ⊕ ReasonIR + reasoning",
         s_fuse(["rir", "rir_reason"]),
+        {},
+    ),
+    # RAG paradigms (same corpus, same candidates depth)
+    ("wiki", "rag", "LLM wiki: question → pages → cited documents", s_stage("wiki"), {}),
+    ("wiki_graph", "rag", "LLM wiki + one hop along [[links]]", s_stage("wiki_graph"), {}),
+    ("dense+wiki", "rag", "dense ⊕ LLM wiki", s_fuse(["dense", "wiki"]), {}),
+    ("graph", "rag", "graph RAG over LLM entities/events (PPR)", s_stage("graph"), {}),
+    ("graph_nbr", "rag", "graph RAG, seeds + neighbouring events", s_stage("graph_nbr"), {}),
+    ("agentic", "rag", "agentic RAG (2 rounds read–reflect–search)", s_stage("agentic"), {}),
+    (
+        "rir_reason_q4",
+        "dense",
+        "ReasonIR-8B + Qwen4-35B-A3B reasoning",
+        s_stage("rir_reason_q4"),
+        {},
+    ),
+    (
+        "rir_reason_gemma4",
+        "dense",
+        "ReasonIR-8B + Gemma-4-31B reasoning",
+        s_stage("rir_reason_gemma4"),
+        {},
+    ),
+    (
+        "rir_reason_muse",
+        "dense",
+        "ReasonIR-8B + Muse-Glimmer-30B reasoning",
+        s_stage("rir_reason_muse"),
         {},
     ),
     ("pool_sel", "pool", "train-selected hybrid pool (RRF)", s_stage("pool_sel"), {}),

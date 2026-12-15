@@ -12,10 +12,11 @@ BM25 (official) & .108 & .115 & .102 & .118 \\
 BM25 passages + MaxP & .180 & .197 & .191 & .223 \\
 Dense (Qwen3-Emb.-0.6B) & .231 & .297 & .246 & .314 \\
 ReasonIR-8B & .236 & .315 & .253 & .326 \\
-Hybrid pool (train-selected) & .285 & .346 & .314 & .349 \\
-\sys (final) & .311 & .387 & .314 & .371 \\
+Agentic RAG (Qwen3-8B) & .298 & .359 & .310 & .359 \\
+Hybrid pool (train-selected) & .302 & .368 & .323 & .364 \\
+\sys (final) & .311 & .387 & .320 & .365 \\
 \bottomrule
 \end{tabular}
-\caption{Macro nDCG@10 on RETECO Track~1 (v1.1).}
+\caption{Macro nDCG@10 on RETECO Track~1 (v1.1). Final variants are chosen on train; for 1a it reranks the pool without agentic RAG (Section~\ref{sec:results}).}
 \label{tab:main}
 \end{table}

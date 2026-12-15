@@ -5,8 +5,8 @@
 ChronoFuse ranks evidence for time-sensitive StackExchange questions (Sub-track 1a) and for
 their reasoning steps (1b). It retrieves 200-word passages with BM25, a dense embedder and
 ReasonIR-8B, expands each question with an LLM (hypothetical answer, sub-queries, neighbouring
-events, reasoning), fuses the channels chosen on train and reranks the top-100 with a decoder
-LLM. Evaluated on the complete RETECO v1.1 data (13 domains, 1.17M documents); it also shows
+events, reasoning), lets an LLM agent search again for missing evidence, fuses the channels
+chosen on train and reranks the top-100. Evaluated on the complete RETECO v1.1 data (13 domains, 1.17M documents); it also shows
 that matching dates, from rules or from an LLM, does not help.
 
 | | |
@@ -14,8 +14,8 @@ that matching dates, from rules or from an LLM, does not help.
 | Task | [RETECO](https://datascienceuibk.github.io/RETECO/), Sub-tracks **1a** (whole query) and **1b** (step-wise) |
 | Data | [`DataScience-UIBK/RETECO-SemEval2027`](https://huggingface.co/datasets/DataScience-UIBK/RETECO-SemEval2027) **v1.1** (latest): 13 domains, 1.17M docs (2.41M passages), 1,730 queries, 3,976 steps |
 | Metric | nDCG@10 (`pytrec_eval`), mean per domain, macro-averaged over the 13 domains |
-| Result (dev) | **1a 0.387**, **1b 0.371** nDCG@10 (official BM25: 0.115 / 0.118) |
-| TEMPO leaderboard | **33.4** on all 1,730 questions (best published retriever: DiVeR 32.0), **33.2** on the 3,976 steps (ReasonIR 35.0) |
+| Result (dev) | **1a 0.387**, **1b 0.365** nDCG@10 (official BM25: 0.115 / 0.118) |
+| TEMPO leaderboard | **33.4** on all 1,730 questions (best published retriever: DiVeR 32.0), **33.4** on the 3,976 steps (ReasonIR 35.0) |
 | Paper | ACL format, [`paper/main.pdf`](paper/main.pdf) |
 
 ## Results (dev, macro nDCG@10, all 13 domains)
@@ -34,15 +34,23 @@ Every choice (RM3 α, prior λ, pool channels and weights, final reranker) is se
 | Neighbouring events + sub-queries (BM25 ⊕ dense) | .278 | .269 |
 | ReasonIR-8B (full question; 1b: question + step) | .315 | .326 |
 | ReasonIR-8B + Qwen3-8B reasoning | .336 | .321 |
-| Train-selected hybrid pool (weighted RRF) | .346 | .349 |
+| *RAG paradigms (same corpus, top-100):* metadata-enriched BM25 | .184 | .196 |
+| Graph RAG over LLM entities / events (personalised PageRank) | .048 | .043 |
+| Obsidian-style LLM wiki (40.8k pages) → cited documents | .123 | .143 |
+| LLM wiki + one `[[link]]` hop | .151 | .169 |
+| Agentic RAG (Qwen3-8B, 2 read–reflect–search rounds) | .359 | .359 |
+| Train-selected hybrid pool without / with agentic RAG | .346 / .368 | .349 / .364 |
 | BM25 ⊕ dense top-100 → Qwen3-Reranker-4B (cross-decoder) | .352 | – |
-| **ChronoFuse** (pool top-100 → Qwen3-Reranker 4B / 0.6B, ⊕ pool) | **.387** | **.371** |
+| **ChronoFuse** (train-selected final: 1a 4B rerank of the pool w/o agentic; 1b agentic pool ⊕ BGE) | **.387** | **.365** |
 
 Main findings: retrieval granularity (passages) explains most of the gap to the official
 baseline; matching dates does not help, even with periods inferred by an LLM, because gold
 documents mention the query's years *less* often than BM25's non-relevant top-10; LLM
 feedback beats RM3; LLM-generated neighbouring events and ReasonIR-8B add complementary
-candidates; decoder LLM rerankers clearly beat encoder cross-encoders on the same candidates.
+candidates; agentic RAG is the strongest single channel, while an LLM wiki and graph RAG over
+LLM-extracted entities fall far below vector retrieval (their pages / nodes cite the right
+documents but cannot rank them); decoder LLM rerankers clearly beat encoder cross-encoders on
+the same candidates.
 
 RETECO's train + dev questions are exactly the 1,730 TEMPO questions, so the system can be
 placed on the [TEMPO leaderboard](https://tempo-bench.github.io/leaderboard.html) (paper,
@@ -73,8 +81,9 @@ documents.jsonl                               question ──► Qwen3-8B (vLLM,
 │   ├── metadata/             # temporal extraction, chunking, profiles, year index, LLM metadata
 │   ├── indexing/             # BM25 (weighted queries, masks, streaming build), dense (FAISS)
 │   ├── kg/                   # temporal knowledge graph (personalised PageRank)
+│   ├── wiki/                 # LLM wiki: Obsidian vault (ingest / lint / query) + page index
 │   ├── query/                # rule analyzer, LLM query planner (event chain, multi-query, q2d)
-│   ├── llm/                  # vLLM (GPU), llama.cpp (CPU) and OpenAI-compatible clients, disk cache
+│   ├── llm/                  # vLLM, transformers (multi-GPU), llama.cpp and OpenAI-compatible clients
 │   ├── retrieval/            # RRF, RM3 / temporal PRF, temporal prior, temporal RAPTOR, ReasonIR
 │   ├── rerank/               # cross-encoder, Qwen3-Reranker (cross-decoder), listwise
 │   ├── eval/                 # official nDCG@10 scoring, TREC I/O
@@ -116,6 +125,13 @@ python -m chronofuse.bench stage --split train dev --subtrack 1a 1b --stage qmet
 python -m chronofuse.bench stage --split train dev --subtrack 1a 1b --stage nbr reason
 python -m chronofuse.bench stage --split train dev --subtrack 1a 1b \
   --stage meta_kw meta_field meta_tf_bm25 meta_tf_dense nbr_bm25 nbr_hybrid rir rir_reason
+# RAG paradigms: Obsidian-style LLM wiki per domain (data/wiki/<domain>), graph RAG, agentic RAG
+python -m chronofuse.wiki.kb ingest && python -m chronofuse.wiki.kb lint   # all 13 domains
+python -m chronofuse.bench stage --split train dev --subtrack 1a 1b \
+  --stage wiki wiki_graph graph graph_nbr agentic
+# reasoning from larger open LLMs (transformers 5 env, sharded over A100s; dev only)
+CF_MODELS=/path/to/models python -m chronofuse.bench stage --split dev --subtrack 1a 1b \
+  --stage reason_q4 reason_gemma4 reason_muse rir_reason_q4 rir_reason_gemma4 rir_reason_muse
 # 3) train-side selection, selected pool, reports, paper tables
 python -m chronofuse.bench select
 python -m chronofuse.bench stage --split train dev --subtrack 1a 1b --stage pool_sel
@@ -126,7 +142,8 @@ python scripts/analyze_data.py --split train && python scripts/make_tables.py
 
 On the cluster the same steps are the jobs in `slurm/` (`domain.sbatch` per domain, then
 `llm2.sbatch`, `rerank.sbatch`, `mega.sbatch`; the metadata / ReasonIR round is
-`submit_meta.sh`, `rir_embed.sbatch` and `final_v2.sbatch`).
+`submit_meta.sh`, `rir_embed.sbatch` and `final_v2.sbatch`; the RAG-paradigm round is
+`rag_v3.sbatch`, `big_reason.sbatch` and `final_v3.sbatch`).
 
 ## Tests
 

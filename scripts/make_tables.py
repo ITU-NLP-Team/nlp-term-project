@@ -75,6 +75,15 @@ PAPER_ROWS = [
     ("meta_field", "llm", "BM25 over small-LLM document metadata"),
     ("nbr_bm25", "llm", "Neighbouring events (BM25)"),
     ("nbr_hybrid", "llm", r"Neighbouring events (BM25 $\oplus$ dense)"),
+    ("wiki", "rag", "LLM wiki (pages $\\rightarrow$ cited documents)"),
+    ("wiki_graph", "rag", "LLM wiki + [[link]] hop"),
+    ("dense+wiki", "rag", r"Dense $\oplus$ LLM wiki"),
+    ("graph", "rag", "Graph RAG over LLM entities/events (PPR)"),
+    ("graph_nbr", "rag", "Graph RAG, + neighbouring-event seeds"),
+    ("agentic", "rag", "Agentic RAG (2 search rounds)"),
+    ("rir_reason_q4", "dense", "ReasonIR-8B + Qwen4-35B-A3B reasoning"),
+    ("rir_reason_gemma4", "dense", "ReasonIR-8B + Gemma-4-31B reasoning"),
+    ("rir_reason_muse", "dense", "ReasonIR-8B + Muse-Glimmer-30B reasoning"),
     ("pool_sel", "pool", "Train-selected pool (weighted RRF)"),
     ("ce_minilm", "rerank", r"$\rightarrow$ MiniLM-L12 (cross-encoder)"),
     ("ce_bge", "rerank", r"$\rightarrow$ BGE-reranker-v2-m3 (cross-encoder)"),
@@ -187,6 +196,7 @@ def main_table(dev: dict, train: dict | None) -> str:
         ("bm25", "BM25 passages + MaxP"),
         ("dense", "Dense (Qwen3-Emb.-0.6B)"),
         ("rir", "ReasonIR-8B"),
+        ("agentic", "Agentic RAG (Qwen3-8B)"),
         ("pool_sel", "Hybrid pool (train-selected)"),
         ("chronofuse", r"\sys (final)"),
     ]
@@ -213,7 +223,8 @@ def main_table(dev: dict, train: dict | None) -> str:
     rows += [
         r"\bottomrule",
         r"\end{tabular}",
-        r"\caption{Macro nDCG@10 on RETECO Track~1 (v1.1).}",
+        r"\caption{Macro nDCG@10 on RETECO Track~1 (v1.1). Final variants are chosen on train; "
+        r"for 1a it reranks the pool without agentic RAG (Section~\ref{sec:results}).}",
         r"\label{tab:main}",
         r"\end{table}",
     ]
@@ -271,6 +282,61 @@ def rerank_table(dev: dict, train: dict | None) -> str:
         r"\emph{pure}: sorted by the reranker; $\oplus$\emph{pool}: RRF of reranker and "
         r"pool ranks. Macro nDCG@10, dev.}",
         r"\label{tab:rerank}",
+        r"\end{table}",
+    ]
+    return "\n".join(rows)
+
+
+RAG_ROWS = [
+    ("dense", "Classic vector RAG (Qwen3-Embedding)"),
+    ("meta_field", "Metadata-enriched (LLM entities, events)"),
+    ("graph", "Graph RAG (entity graph, PPR)"),
+    ("graph_nbr", r"\quad + neighbouring-event seeds"),
+    ("wiki", "LLM wiki (Obsidian pages)"),
+    ("wiki_graph", r"\quad + one [[link]] hop"),
+    ("dense+wiki", r"Vector RAG $\oplus$ LLM wiki"),
+    ("agentic", "Agentic RAG (2 rounds, Qwen3-8B)"),
+    ("rir", "ReasonIR-8B"),
+    ("rir_reason", r"\quad + Qwen3-8B reasoning"),
+    ("rir_reason_q4", r"\quad + Qwen4-35B-A3B reasoning"),
+    ("rir_reason_gemma4", r"\quad + Gemma-4-31B reasoning"),
+    ("rir_reason_muse", r"\quad + Muse-Glimmer-30B reasoning"),
+]
+
+
+def rag_table(dev: dict) -> str:
+    """RAG paradigms and reasoning generators over the same corpus (dev)."""
+    rows = [
+        r"\begin{table}[t]",
+        r"\centering",
+        r"\small",
+        r"\setlength{\tabcolsep}{4pt}",
+        r"\resizebox{\columnwidth}{!}{%",
+        r"\begin{tabular}{lccc}",
+        r"\toprule",
+        r"\textbf{Channel} & \textbf{1a} & \textbf{1b} & \textbf{R@100 1a} \\",
+        r"\midrule",
+    ]
+    a, b = dev["1a"], dev["1b"]
+    for sid, lab in RAG_ROWS:
+        ra, rb = a.get(sid), b.get(sid)
+        if not ra and not rb:
+            continue
+        if sid == "rir":
+            rows.append(r"\midrule")
+        cells = [
+            fmt(ra["macro"], ra.get("p_vs_bm25")) if ra else "--",
+            fmt(rb["macro"], rb.get("p_vs_bm25")) if rb else "--",
+            fmt(ra["recall100"]) if ra else "--",
+        ]
+        rows.append(f"{lab} & " + " & ".join(cells) + r" \\")
+    rows += [
+        r"\bottomrule",
+        r"\end{tabular}}",
+        r"\caption{RAG paradigms on the same corpus and candidate depth (top-100), with "
+        r"ReasonIR for reference. Macro nDCG@10, dev; "
+        r"$^{\dagger}$: different from passage BM25 at $p<0.05$.}",
+        r"\label{tab:rag}",
         r"\end{table}",
     ]
     return "\n".join(rows)
@@ -499,6 +565,15 @@ def numbers_tex(dev: dict, train: dict | None, sel: dict, analysis: dict) -> str
         "rir": "Rir",
         "rir_reason": "RirReason",
         "rir+rir_reason": "RirBoth",
+        "wiki": "Wiki",
+        "wiki_graph": "WikiGraph",
+        "dense+wiki": "DenseWiki",
+        "graph": "Graph",
+        "graph_nbr": "GraphNbr",
+        "agentic": "Agentic",
+        "rir_reason_q4": "RirReasonQfour",
+        "rir_reason_gemma4": "RirReasonGemma",
+        "rir_reason_muse": "RirReasonMuse",
     }
 
     pretty = {
@@ -524,6 +599,11 @@ def numbers_tex(dev: dict, train: dict | None, sel: dict, analysis: dict) -> str
         "meta_kw": "metadata keywords",
         "meta_tf_dense": "period-filtered dense",
         "meta_tf_bm25": "period-filtered BM25",
+        "agentic": "agentic RAG",
+        "wiki": "LLM wiki",
+        "wiki_graph": "LLM wiki with link hop",
+        "graph": "graph RAG",
+        "graph_nbr": "graph RAG with neighbouring events",
     }
 
     def chan(c: str, w: float) -> str:
@@ -545,6 +625,15 @@ def numbers_tex(dev: dict, train: dict | None, sel: dict, analysis: dict) -> str
         m[f"rRecallFinal{S}"] = f3(g(sub, "chronofuse", "recall100"))
         m[f"rRecallBm{S}"] = f3(g(sub, "bm25", "recall100"))
         m[f"rRecallPool{S}"] = f3(g(sub, "pool_sel", "recall100"))
+        for key, nm in (
+            ("dense", "Dense"),
+            ("wiki", "Wiki"),
+            ("wiki_graph", "WikiGraph"),
+            ("graph", "Graph"),
+            ("agentic", "Agentic"),
+            ("meta_field", "MetaField"),
+        ):
+            m[f"rRecall{nm}{S}"] = f3(g(sub, key, "recall100"))
         m[f"rTrainFinal{S}"] = f3(g(sub, "chronofuse", src=train))
         ch = sel.get(sub, {}).get("weights", {})
         m[f"poolChannels{S}"] = ", ".join(chan(c, w) for c, w in ch.items())
@@ -632,6 +721,30 @@ def exact_macros(bench: dict, perq: dict) -> None:
                 bench[sub][sid]["macro"] = float(np.mean([np.mean(v) for v in by.values()]))
 
 
+def merge_rounds(dev: dict, train: dict | None, perq: dict, trq: dict) -> dict:
+    """The final system is chosen on train per sub-track among the complete final variants of
+    both rounds: v2 (pool without agentic RAG; 4B reranker on that pool's top-100) and the
+    current one (pool with agentic RAG). Overwrites ``chronofuse`` in place; returns the round
+    chosen per sub-track."""
+    out = {}
+    p_dev, p_tr = M / "bench_dev_v2.json", M / "bench_train_v2.json"
+    if not (train and p_dev.exists() and p_tr.exists()):
+        return out
+    d2, t2 = json.loads(p_dev.read_text()), json.loads(p_tr.read_text())
+    pd2 = json.loads((M / "bench_dev_perquery_v2.json").read_text())
+    pt2 = json.loads((M / "bench_train_perquery_v2.json").read_text())
+    for sub in ("1a", "1b"):
+        cur, old = train[sub].get("chronofuse"), t2[sub].get("chronofuse")
+        out[sub] = "v3"
+        if cur and old and old["macro"] > cur["macro"]:
+            out[sub] = "v2"
+            dev[sub]["chronofuse"] = {**d2[sub]["chronofuse"], "round": "v2"}
+            train[sub]["chronofuse"] = {**old, "round": "v2"}
+            perq[sub]["chronofuse"] = pd2[sub]["chronofuse"]
+            trq[sub]["chronofuse"] = pt2[sub]["chronofuse"]
+    return out
+
+
 def main() -> None:
     T.mkdir(parents=True, exist_ok=True)
     F.mkdir(parents=True, exist_ok=True)
@@ -639,18 +752,21 @@ def main() -> None:
     trp = M / "bench_train.json"
     train = json.loads(trp.read_text()) if trp.exists() else None
     perq = json.loads((M / "bench_dev_perquery.json").read_text())
-    exact_macros(dev, perq)
     trq = M / "bench_train_perquery.json"
-    if train and trq.exists():
-        exact_macros(train, json.loads(trq.read_text()))
+    trq_cur = json.loads(trq.read_text()) if trq.exists() else {}
+    rounds = merge_rounds(dev, train, perq, trq_cur)
+    exact_macros(dev, perq)
+    if train and trq_cur:
+        exact_macros(train, trq_cur)
     (T / "full.tex").write_text(full_table(dev))
     (T / "main.tex").write_text(main_table(dev, train))
     (T / "rerank.tex").write_text(rerank_table(dev, train))
+    (T / "rag.tex").write_text(rag_table(dev))
     (T / "data.tex").write_text(data_table())
     per_domain_fig(dev)
     ia = intent_analysis(perq)
     intent_fig(ia)
-    out = {"intent": ia, "planner": planner_accuracy()}
+    out = {"intent": ia, "planner": planner_accuracy(), "final_round": rounds}
     (M / "analysis_dev.json").write_text(json.dumps(out, indent=1))
     selp = M / "pool_selection.json"
     sel = json.loads(selp.read_text()) if selp.exists() else {}
@@ -660,7 +776,7 @@ def main() -> None:
 
     v1 = json.loads((M / "bench_dev_v1.json").read_text())
     extra = {}
-    trq_v2 = json.loads(trq.read_text()) if trq.exists() else {}
+    trq_v2 = trq_cur  # current train per-query scores (final system merged across rounds)
     pq1 = {}
     for name in ("bench_dev_perquery_v1.json", "bench_train_perquery_v1.json"):
         if (M / name).exists():
@@ -689,6 +805,18 @@ def main() -> None:
         dv1 = pq1.get("bench_dev_perquery_v1.json", {})
         v = pooled(t1, dv1, sub, "chronofuse") if t1 and dv1 else None
         extra[f"pooledFinalVone{S}"] = "--" if v is None else f"{100 * v:.1f}"
+    v2p = M / "bench_dev_v2.json"
+    if v2p.exists():
+        v2 = json.loads(v2p.read_text())
+        for sub in ("1a", "1b"):
+            for key, nm in (("pool_sel", "PoolVtwo"), ("chronofuse", "FinalVtwo")):
+                r = v2[sub].get(key)
+                extra[f"r{nm}{sub[1].upper()}"] = "--" if not r else f"{r['macro']:.3f}".lstrip("0")
+    wc = M / "wiki_coverage.json"
+    if wc.exists():
+        w = json.loads(wc.read_text())
+        extra["wikiGoldCited"] = f"{100 * w['gold_cited_frac']:.0f}\\%"
+        extra["wikiPages"] = f"{w['pages'] / 1000:.1f}k"
     nums += "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(extra.items())) + "\n"
     (T / "numbers.tex").write_text(nums)
     ours = []

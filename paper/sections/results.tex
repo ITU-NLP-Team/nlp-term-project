@@ -10,8 +10,11 @@ lists every system with recall@100 and significance.
 \paragraph{Main result.} \sys reaches \rFinalA{} (1a) and \rFinalB{} (1b) nDCG@10 on dev
 (\rTrainFinalA{} / \rTrainFinalB{} on train), \gainOfficialA\% / \gainOfficialB\% above the
 official baseline, and is better than dense retrieval alone at $p\,$\pFinalDenseA{} /
-$p\,$\pFinalDenseB{}. The train-selected reranker is \finalRerankA{} for 1a and \finalRerankB{}
-for 1b. It improves over the baseline in every domain (Appendix~\ref{app:analysis}).
+$p\,$\pFinalDenseB{}. Final variants are chosen on train among both pools, with and without agentic RAG:
+for 1a, \finalRerankA{} rescoring the top-100 of the pool without agentic RAG (train .311
+vs.\ .306 with it, where the 4B reranker was only fused late); for 1b, the pool with agentic
+RAG fused with \finalRerankB{}'s ranking. It improves over the baseline in every domain on 1a
+and in 12 of 13 on 1b (Appendix~\ref{app:analysis}).
 
 \paragraph{Passages explain most of the baseline gap.} Scoring passages with MaxP raises BM25
 from \rOfficialA{} to \rBmA{} (1a) and \rOfficialB{} to \rBmB{} (1b) with the same $k_1$ and $b$:
@@ -39,13 +42,27 @@ GPT-4o's reasoning \citep{abdallah2026tempo}: the quality of the reasoning carri
 vocabulary that fits the question, which RM3 cannot do. On 1b gains are smaller (best
 \rMultiFbB{} vs.\ \rBmB{}), as expansions describe the parent question. Neighbouring events raise
 recall most: with BM25 and dense runs per event they reach \rNbrHybridA{} / \rNbrHybridB{}
-(recall@100 .750 / .819), the best single channel on 1a train. The metadata index helps as
+(recall@100 .750 / .819), the best one-shot expansion on 1a train. The metadata index helps as
 content, not as time (\rMetaKwA{} on 1a).
 
 \paragraph{Pool.} Forward selection picks \poolChannelsA{} for 1a and \poolChannelsB{} for 1b,
 reaching \rPoolA{} / \rPoolB{} with recall@100 \rRecallPoolA{} / \rRecallPoolB{} (BM25:
-\rRecallBmA{} / \rRecallBmB{}). The LLM channels are weaker than dense retrievers alone but
-complementary to them.
+\rRecallBmA{} / \rRecallBmB{}). Agentic RAG, which starts from ReasonIR and neighbouring events,
+is picked first in both sub-tracks and absorbs the separate expansion channels; without it the
+selected pool reached \rPoolVtwoA{} / \rPoolVtwoB{}.
+
+\input{tables/rag}
+
+\paragraph{RAG paradigms.} Table~\ref{tab:rag} compares retrieval designs on one corpus and
+depth. \emph{Agentic RAG} is the strongest single channel (\rAgenticA{} / \rAgenticB{}, recall@100
+\rRecallAgenticA{} / \rRecallAgenticB{}): six queries written after reading the results recover
+evidence the first queries missed. The \emph{LLM wiki} and \emph{graph RAG} fall far below classic
+vector RAG (\rWikiA{} and \rGraphA{} vs.\ \rDenseA{} on 1a), although the wiki's pages cite
+\wikiGoldCited{} of all gold documents: a page about an entity or event cites every document that
+mentions it, so it says \emph{where} to look but cannot rank those documents, and following one
+\texttt{[[link]]} helps (\rWikiGraphA{}) by narrowing them. Fused with dense retrieval the wiki
+still costs (\rDenseWikiA{}). Structure built from entities thus helps only when an LLM reads
+the documents against the question, as the agent and the reranker do.
 
 \input{tables/rerank}
 

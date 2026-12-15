@@ -12,7 +12,7 @@ lists every system with recall@100 and significance.
 official baseline, and is better than dense retrieval alone at $p\,$\pFinalDenseA{} /
 $p\,$\pFinalDenseB{}. Final variants are chosen on train among both pools, with and without agentic RAG:
 for 1a, \finalRerankA{} rescoring the top-100 of the pool without agentic RAG (train .311
-vs.\ .306 with it, where the 4B reranker was only fused late); for 1b, the pool with agentic
+vs.\ .310 with it); for 1b, the pool with agentic
 RAG fused with \finalRerankB{}'s ranking. It improves over the baseline in every domain on 1a
 and in 12 of 13 on 1b (Appendix~\ref{app:analysis}).
 
@@ -49,7 +49,9 @@ content, not as time (\rMetaKwA{} on 1a).
 reaching \rPoolA{} / \rPoolB{} with recall@100 \rRecallPoolA{} / \rRecallPoolB{} (BM25:
 \rRecallBmA{} / \rRecallBmB{}). Agentic RAG, which starts from ReasonIR and neighbouring events,
 is picked first in both sub-tracks and absorbs the separate expansion channels; without it the
-selected pool reached \rPoolVtwoA{} / \rPoolVtwoB{}.
+selected pool reached \rPoolVtwoA{} / \rPoolVtwoB{}. After 4B rescoring the gain vanishes on 1a
+(\rSelQbigA{} vs.\ \rFinalVtwoA{}; pooled .372 vs.\ .369, $p\,$.58): recall@100 is unchanged
+(.782 vs.\ .783), so the reranker already finds what the agent ranks higher.
 
 \input{tables/rag}
 

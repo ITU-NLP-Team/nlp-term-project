@@ -32,6 +32,7 @@ h2{font-size:clamp(28px,3.1vw,48px);font-weight:600}
 .dark h1{font-size:clamp(48px,8vw,124px);font-weight:700;letter-spacing:-.02em}
 .info{background:var(--pale);padding:16px 20px;border-radius:6px;min-height:5.6em}
 .info b{color:var(--navy)}
+#minfo{min-height:21em}#minfo h3{margin:0 0 10px;font-size:1.25em;line-height:1.2;color:var(--navy)}#minfo dl{margin:0;display:grid;grid-template-columns:5em minmax(0,1fr);gap:8px 12px;line-height:1.4}#minfo dt{color:var(--soft)}#minfo dd{margin:0}
 .hot{color:var(--hot);font-weight:600}
 .bars{display:grid;gap:8px}
 .bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:0;padding:3px 6px;min-height:36px;width:100%;background:none;border-radius:4px}
@@ -126,9 +127,8 @@ footer button{min-height:44px;padding:4px 14px}
 
 <section><h2>Modeller 16 bit çalıştı, int4 ve int8 kullanılmadı</h2>
 <div class="two"><div class="scroll"><table><thead><tr><th>Model</th><th>Boyut</th><th>Hassasiyet</th></tr></thead><tbody id="models"></tbody></table></div>
-<div style="display:grid;gap:18px"><p class="info" id="minfo" aria-live="polite"></p>
-<div class="nums"><div><b>16 / 80 GB</b><span>8B modelin bf16 ağırlığı (yaklaşık) ve A100 belleği</span></div></div>
-<p>Hepsi açık ağırlıklı, bu veriyle eğitilmedi. Koddaki 4 bit modeller (dizüstü için Qwen2.5-1.5B Q4_K_M, yarım kalan Gemma-4-31B w4a16) sonuçlara girmedi.</p></div></div></section>
+<div style="display:grid;gap:14px"><div class="info" id="minfo" aria-live="polite"></div>
+<p class="lead" style="font-size:.85em">Donanım: UHeM Altay, A100 80 GB. Hepsi açık ağırlıklı, bu veriyle eğitilmedi. Koddaki 4 bit modeller (dizüstü için Qwen2.5-1.5B Q4_K_M, yarım kalan Gemma-4-31B w4a16) sonuçlara girmedi.</p></div></div></section>
 
 <section><h2>Soruyu genişletmek yeni arama kanalları açıyor</h2>
 <div class="two"><div class="bars" id="qbars"></div><p class="info" id="qinfo" aria-live="polite"></p></div>
@@ -231,7 +231,7 @@ const NOTES=[
   "t": "Modeller ve quantization",
   "s": 95,
   "p": [
-   "*Tıkla: tabloda bir modele basınca görevi ve maliyeti açılır.*",
+   "*Tıkla: tabloda bir modele basınca görevi, çalışma ayarı, maliyeti ve sonucu açılır.*",
    "Bütün modeller açık ağırlıklı. Hiçbirini bu veriyle eğitmedik, ücretli bir API de kullanmadık.",
    "Quantization sorusuna net cevap verelim: raporladığımız sonuçlarda 4 bit ya da 8 bit quantization yok. Modeller yarı hassasiyette, yani 16 bit çalıştı. Dil modelleri, ReasonIR ve Qwen sıralayıcılar bf16; embedding modeli, MiniLM ve BGE fp16. Pasaj vektörlerini de fp16 sakladık.",
    "Buna ihtiyacımız da olmadı. En büyük modelimiz 8 milyar parametreli, 16 bitte ağırlıkları yaklaşık 16 gigabayt. Kullandığımız A100'lerde 80 gigabayt bellek vardı.",
@@ -368,9 +368,17 @@ const pg=s=>{$('page').classList.toggle('split',s);press($('pd'),!s);press($('pp
 $('pd').onclick=()=>pg(false);$('pp').onclick=()=>pg(true);pg(false);
 
 // sahne 7
-const M=[['ReasonIR-8B','8B','bf16','Akıl yürütmeli arama. Llama-3.1-8B tabanlı kodlayıcı. 2,41M pasajı vektöre çevirmek 20 GPU-saat sürdü. Vektörler fp16 saklandı.'],['Qwen3-8B','8B','bf16','Sorgu genişletme, agent ve wiki yazımı. vLLM ile çalıştı, 1.730 soru geçiş başına 9 dakika.'],['Qwen3-1.7B','1,7B','bf16','1,17M belgeden dönem, olay ve varlık çıkardı. 11 GPU-saat.'],['Qwen3-Embedding-0.6B','0,6B','fp16','Anlamsal arama. 2,41M pasaj 3,5 GPU-saat.'],['Qwen3-Reranker-4B','4B','bf16','1a sıralayıcısı. 100 aday 3,8 saniye. Agentic havuz deneyi Kaggle T4 üzerinde fp16 ile puanlandı.'],['Qwen3-Reranker-0.6B','0,6B','bf16','Küçük sıralayıcı. 100 aday 1,05 saniye.'],['BGE-reranker-v2-m3','568M','fp16','1b sıralayıcısı, kodlayıcı tabanlı.'],['MiniLM-L12','33M','fp16','Karşılaştırma için en küçük sıralayıcı.']];
+const MK=["Görev", "Çalışma", "Maliyet", "Sonuç"];
+const M=[["ReasonIR-8B", "8B", "bf16", ["Akıl yürütme gerektiren aramalar için eğitilmiş getirici. Llama-3.1-8B tabanlı.", "Pasajda 512, sorguda 1.024 token okur. Vektörler fp16 saklanır, en iyi pasaj belgenin puanı olur.", "2,41M pasaj için 20 GPU-saat, projenin en pahalı aşaması.", "1a .315, 1b .326. En güçlü tekil getirici."]],
+ ["Qwen3-8B", "8B", "bf16", ["Sorguyu genişletir, agentic aramada sonuçları okuyup yeni sorgu yazar, wiki sayfalarını üretir.", "vLLM, düşünme modu kapalı, greedy. Genişletmeler ve agent yanıtları JSON şemasına bağlı.", "1.730 soruyu genişletmek geçiş başına 9 dakika.", "Agentic RAG ile 1a ve 1b'de .359."]],
+ ["Qwen3-1.7B", "1,7B", "bf16", ["Her belgeden dönem, olay, varlık ve anahtar kelime çıkarır.", "Belgenin ilk 220 kelimesini okur, JSON döndürür. Çıktı BM25 ile indekslenir.", "1,17M belge için 11 GPU-saat.", "Metaveri indeksi 1a .184, 1b .196. 1a havuzuna ½ ağırlıkla girdi."]],
+ ["Qwen3-Embedding-0.6B", "0,6B", "fp16", ["Anlamsal (dense) arama.", "Pasaj başına 384 token. Belge vektörü, pasaj vektörlerinin ortalamasıdır.", "2,41M pasaj için 3,5 GPU-saat.", "1a .297, 1b .314."]],
+ ["Qwen3-Reranker-4B", "4B", "bf16", ["1a'nın nihai sıralayıcısı. Soru ve belgeyi birlikte okur.", "Talimatta ilgililik tanımı var. Puan “yes” olasılığı, girdi en fazla 1.024 token.", "100 aday için 3,8 saniye. Agentic havuz deneyi Kaggle T4'te fp16 ile çalıştı.", "BM25 ⊕ dense listesini .281'den .352'ye çıkardı. Nihai 1a .387."]],
+ ["Qwen3-Reranker-0.6B", "0,6B", "bf16", ["4B modelin küçük sürümü, boyutun etkisini ölçmek için.", "Aynı talimat, aynı puanlama, en fazla 1.024 token.", "100 aday için 1,05 saniye.", "Aynı listede 1a .283, 1b .319."]],
+ ["BGE-reranker-v2-m3", "568M", "fp16", ["1b'nin nihai sıralayıcısı. Kodlayıcı tabanlı cross-encoder.", "Talimat almaz, soru ve belge çiftine doğrudan puan verir. En fazla 1.024 token.", null, "Tek başına 1a .215, 1b .275. Havuzla birleşince 1b .365, train skoruyla seçildi."]],
+ ["MiniLM-L12", "33M", "fp16", ["Karşılaştırma için en küçük cross-encoder. Nihai sistemde yok.", "MS MARCO web aramalarıyla eğitilmiş, en fazla 512 token okur.", null, "1a .179, 1b .233. Başlangıç listesinin (.281 / .309) altında kaldı."]]];
 $('models').innerHTML=M.map(m=>`<tr><td><button aria-pressed="false">${m[0]}</button></td><td>${m[1]}</td><td>${m[2]}</td></tr>`).join('');
-const mb=[...$('models').querySelectorAll('button')],pm=i=>{mb.forEach((b,j)=>press(b,i===j));$('minfo').innerHTML=`<b>${M[i][0]}.</b> ${M[i][3]}`};mb.forEach((b,i)=>b.onclick=()=>pm(i));pm(0);
+const mb=[...$('models').querySelectorAll('button')],pm=i=>{mb.forEach((b,j)=>press(b,i===j));$('minfo').innerHTML=`<h3>${M[i][0]}</h3><dl>${M[i][3].map((x,k)=>x?`<dt>${MK[k]}</dt><dd>${x}</dd>`:'').join('')}</dl>`};mb.forEach((b,i)=>b.onclick=()=>pm(i));pm(0);
 
 // sahne 8, 10, 12
 bars('qbars',[['BM25, pasaj',.197,'','Genişletme yok, karşılaştırma için.'],['Alt sorgular',.218,'','Soru üç alt sorguya ve bir olay zincirine bölünür. Her biri BM25 ile aranır, listeler RRF ile birleşir.'],['Varsayımsal cevap',.242,'','query2doc: model kısa bir cevap yazar, onunla aranır. BM25 geri bildirimi olan sürüm.'],['Komşu olaylar',.278,'pt','Sorudaki olayın nedenleri, öncesi, sonrası ve eş zamanlı gelişmeler: 4 ila 6 olay. Her biri BM25 ve dense ile aranır. Recall@100 .750.'],['ReasonIR',.315,'','Genişletme yok. Tek başına en güçlü getirici.'],['ReasonIR + akıl yürütme',.336,'','Qwen3-8B\'nin akıl yürütme metni sorguya eklenir. ReasonIR\'a göre fark dev\'de istatistiksel olarak anlamlı değil.']],.4,fmt,'qinfo');

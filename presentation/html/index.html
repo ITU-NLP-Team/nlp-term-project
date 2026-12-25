@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>ChronoFuse sunumu</title>
+<meta name="claude:search" content="ChronoFuse projesinin 15 sahnelik etkileşimli Türkçe sunumu: SemEval-2027 RETECO için zamansal belge getirme sistemi. Dört konuşmacıya bölünmüş, adım adım oynatılan mimari şeması, RRF hesaplayıcısı, model tablosu, sonuç grafikleri, konuşma notları ve dört dakikalık sayaç içerir. Lacivert ve beyaz slayt destesi.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:only light;--navy:#0a2a5e;--blue:#1f6fd6;--pale:#e8f0fb;--mid:#a9c3e8;--ink:#13233f;--soft:#4a5b78;--hot:#d9480f;--line:#cbd8ea}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:clamp(16px,1.25vw,20px)/1.5 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:6px;min-height:44px;padding:6px 16px}
+button:hover{border-color:var(--blue)}
+button:focus-visible,main:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+header{display:flex;background:var(--navy);overflow-x:auto;flex:none}
+header button{flex:1 0 auto;background:none;color:#c6d8f3;border:0;border-bottom:4px solid transparent;border-radius:0;text-align:left;font-size:15px}
+header button[aria-current=true]{color:#fff;border-color:#ff8a4c;font-weight:600}
+main{flex:1;overflow:auto}
+section{display:none;min-height:100%;padding:clamp(20px,3.4vw,56px) max(4.5vw,16px);flex-direction:column;gap:clamp(16px,2vw,30px);justify-content:center}
+section.on{display:flex}
+section>*{width:100%;max-width:1240px;margin-inline:auto}
+h1,h2,p,ul{margin:0}h1,h2{line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(28px,3.1vw,48px);font-weight:600}
+.lead{color:var(--soft);max-width:68ch}section>.lead{max-width:1240px}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.nums{display:flex;flex-wrap:wrap;gap:20px clamp(28px,5vw,72px)}
+.nums b{display:block;font-size:clamp(32px,4vw,60px);line-height:1.05;font-weight:600;color:var(--navy)}
+.nums span{color:var(--soft)}
+.dark{background:var(--navy);color:#fff}.dark .lead,.dark .nums span{color:#c6d8f3}.dark .nums b{color:#fff}
+.dark h1{font-size:clamp(48px,8vw,124px);font-weight:700;letter-spacing:-.02em}
+.info{background:var(--pale);padding:16px 20px;border-radius:6px;min-height:5.6em}
+.info b{color:var(--navy)}
+.hot{color:var(--hot);font-weight:600}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:0;padding:3px 6px;min-height:36px;width:100%;background:none;border-radius:4px}
+button.bar{min-height:44px}button.bar:hover{background:var(--pale)}
+button.bar[aria-pressed=true]{background:var(--pale);color:inherit}
+.bar i{display:flex;align-items:center;gap:10px;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+.bar i::before{content:"";height:24px;width:calc((100% - 4em)*var(--v));background:var(--mid);border-radius:0 3px 3px 0;transition:width .6s}
+.bar.us i::before{background:var(--navy)}.bar.pt i::before{background:var(--hot)}
+.q{font-size:clamp(22px,2.3vw,34px);line-height:1.25;font-weight:500;background:var(--pale);padding:20px 24px;border-radius:6px}
+mark{background:#ffd8c2;color:inherit;padding:0 .15em}
+.docs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.docs div{border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:.9em;line-height:1.35}
+.docs em{font-style:normal;font-weight:600;margin-top:auto;border-top:1px solid var(--line);padding-top:8px;visibility:hidden}
+.docs .r{border:0;padding:0;margin:0;font-weight:400}
+.showy .y,.showr .r{visibility:visible!important}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:860px;height:auto}
+#arch{max-height:max(270px,calc(100vh - 460px))}
+#ainfo{min-height:4.6em;padding:12px 20px}
+svg text{font:500 15px "IBM Plex Sans",system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+svg .s{font-weight:400;font-size:13px;fill:var(--soft)}
+svg .cap{text-anchor:start;font-size:14px;fill:var(--soft)}
+.nd rect{fill:#fff;stroke:var(--mid);stroke-width:1.5;transition:fill .3s}
+.nd,.ed{transition:opacity .3s}
+.nd.past rect{fill:#d5e4f8;stroke:var(--blue)}
+.nd.now rect{fill:var(--navy);stroke:var(--navy)}.nd.now text{fill:#fff}
+.nd.off,.ed.off{opacity:.22}
+.ed{fill:none;stroke:#7f9cc6;stroke-width:1.8}
+.ed.now{stroke:var(--hot);stroke-width:2.6;stroke-dasharray:7 6;animation:f 0.7s linear infinite}
+@keyframes f{to{stroke-dashoffset:-13}}
+.page{display:grid;grid-template-columns:repeat(12,1fr);gap:0;background:var(--mid);padding:0;transition:gap .4s}
+.page i{aspect-ratio:1.5;background:var(--mid)}.page.split{gap:5px;background:none}
+.page.split i.best{background:var(--hot)}
+table{border-collapse:collapse;width:100%}th{text-align:left;color:var(--soft);font-weight:500}
+th,td{padding:4px 12px 4px 0;border-bottom:1px solid var(--line)}
+td button{border:0;padding:0;min-height:36px;font-weight:600;color:var(--blue);background:none;text-align:left}
+td button[aria-pressed=true]{background:none;color:var(--hot)}
+.loop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.loop div{border:1.5px solid var(--mid);border-radius:6px;padding:16px;line-height:1.35;transition:background .3s}
+.loop b{display:block;margin-bottom:6px}
+.loop .now{background:var(--navy);border-color:var(--navy);color:#fff}
+.ch{display:grid;grid-template-columns:7em auto minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ch span:last-child{letter-spacing:.35em}
+ol.fin{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ol.fin li{display:flex;justify-content:space-between;background:var(--pale);padding:8px 14px;border-radius:4px;font-variant-numeric:tabular-nums}
+ol.fin li:first-child{background:var(--navy);color:#fff;font-weight:600}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,44px)}
+.three b{display:block;font-size:1.25em;line-height:1.25;margin-bottom:8px;color:var(--navy)}
+ul{padding-left:1.1em}li+li{margin-top:6px}
+#notes{flex:none;max-height:38vh;overflow:auto;background:#fff7f1;border-top:3px solid var(--hot);padding:14px max(4.5vw,16px)}
+#notes p{max-width:80ch;margin:0 0 .6em}#notes .c{color:var(--hot);font-weight:500}
+[hidden]{display:none!important}
+footer{flex:none;display:flex;gap:8px;align-items:center;padding:8px max(2vw,12px);border-top:1px solid var(--line);font-size:15px;background:#fff}
+footer button{min-height:44px;padding:4px 14px}
+#where{flex:1;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#time{font-variant-numeric:tabular-nums;font-weight:600;min-width:5.4em}#time.low{background:var(--hot);border-color:var(--hot);color:#fff}
+@media(max-width:820px){section{justify-content:flex-start}.two,.three{grid-template-columns:minmax(0,1fr)}.docs,.loop{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:minmax(0,9.5em) minmax(0,1fr)}#where{display:none}footer{justify-content:space-between}#full{display:none}table{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header id="tabs" aria-label="Bölümler"></header>
+<main id="main" tabindex="-1">
+
+<section class="dark"><h1>ChronoFuse</h1>
+<p class="lead" style="font-size:1.3em">Zamansal akıl yürütme isteyen sorular için belge getirme. SemEval-2027 Task 1 (RETECO), Track 1.</p>
+<div class="nums"><div><b>.115 → .387</b><span>nDCG@10, bütün soru (1a), dev</span></div><div><b>.118 → .365</b><span>nDCG@10, adım bazında (1b), dev</span></div></div>
+<p class="lead">Ahmet Önder Önlü, Ayşegül Terzi, Ömer Kürşat Uçarer, Ahmet Kürşat Sonkur<br>İstanbul Teknik Üniversitesi, Doğal Dil İşleme dönem projesi</p></section>
+
+<section><h2>Soru 2023'ü soruyor, doğru belgeler 2023'ten bahsetmiyor</h2>
+<p class="q">“Why was there a jump in transactions per block in <mark>2023</mark>?”</p>
+<div class="docs" id="docs"></div>
+<div class="row"><button id="by" aria-pressed="false">Belgelerdeki yılları göster</button><button id="br" aria-pressed="false">Aramalar ne buldu?</button></div>
+<p class="lead">Bitcoin StackExchange, RETECO train sorusu 122291_22. Belge başlıkları bizim Türkçe özetimizdir.</p></section>
+
+<section><h2>13 alan, 1,17 milyon belge, örnekleme yok</h2>
+<div class="nums"><div><b>1.730</b><span>soru (1.211 train, 519 dev)</span></div><div><b>3.976</b><span>akıl yürütme adımı</span></div><div><b>3,6</b><span>soru başına doğru belge</span></div></div>
+<div class="three"><div><b>1a: bütün soru</b>Soru verilir, belgeler sorunun tamamına göre sıralanır.</div><div><b>1b: adım adım</b>Soru akıl yürütme adımlarına bölünmüştür. Her adım için ayrı sıralama yapılır.</div><div><b>nDCG@10</b>Doğru belge ilk 10'da mı ve ne kadar üstte? 13 alanın ortalaması alınır.</div></div>
+<p class="lead">Alanlar: bitcoin, cardano, economics, genealogy, history, hsm, iota, law, monero, politics, quant, travel, workplace. Seçimler train'de yapıldı, dev yalnızca raporlama için kullanıldı.</p></section>
+
+<section><h2>Tarih eşleştirmek doğru belgeyi göstermiyor</h2>
+<div class="row" id="dsw"></div><div class="bars" id="dbars"></div><p class="info" id="dinfo"></p></section>
+
+<section><h2>Uçtan uca mimari</h2>
+<div class="row"><button id="play">Oynat</button><button id="aprev">Geri</button><button id="anext">İleri</button><span style="flex:1"></span><button data-sub="1a" aria-pressed="true">1a</button><button data-sub="1b" aria-pressed="false">1b</button></div>
+<p class="info" id="ainfo" aria-live="polite"></p>
+<div class="scroll"><svg id="arch" viewBox="0 0 1180 450" role="img" aria-label="ChronoFuse mimari şeması"></svg></div></section>
+
+<section><h2>Aynı BM25, yalnızca pasaj puanıyla %71 daha iyi</h2>
+<div class="two"><div><div class="page" id="page"></div><p class="lead" style="margin-top:12px" id="pcap"></p></div>
+<div style="display:grid;gap:20px"><div class="row"><button id="pd" aria-pressed="true">Belge puanı</button><button id="pp" aria-pressed="false">Pasaj puanı</button></div>
+<div class="nums"><div><b id="pv"></b><span>nDCG@10, 1a dev</span></div></div>
+<p>200 kelimelik pasajlar, 40 kelime örtüşme, belge başına en fazla 64 pasaj. BM25 ayarları ikisinde de aynı: k₁ = 0,9 ve b = 0,4.</p></div></div></section>
+
+<section><h2>Modeller 16 bit çalıştı, int4 ve int8 kullanılmadı</h2>
+<div class="two"><div class="scroll"><table><thead><tr><th>Model</th><th>Boyut</th><th>Hassasiyet</th></tr></thead><tbody id="models"></tbody></table></div>
+<div style="display:grid;gap:18px"><p class="info" id="minfo" aria-live="polite"></p>
+<div class="nums"><div><b>16 / 80 GB</b><span>8B modelin bf16 ağırlığı (yaklaşık) ve A100 belleği</span></div></div>
+<p>Hepsi açık ağırlıklı, bu veriyle eğitilmedi. Koddaki 4 bit modeller (dizüstü için Qwen2.5-1.5B Q4_K_M, yarım kalan Gemma-4-31B w4a16) sonuçlara girmedi.</p></div></div></section>
+
+<section><h2>Soruyu genişletmek yeni arama kanalları açıyor</h2>
+<div class="two"><div class="bars" id="qbars"></div><p class="info" id="qinfo" aria-live="polite"></p></div>
+<p class="lead">nDCG@10, 1a dev. Genişletmeleri Qwen3-8B yazıyor.</p></section>
+
+<section><h2>Agentic RAG: oku, eksiği bul, yeniden ara</h2>
+<div class="loop" id="loop"></div>
+<div class="two"><p class="info" id="linfo" aria-live="polite"></p><div class="nums"><div><b id="lq">0</b><span>yeni sorgu</span></div><div><b>.359</b><span>1a ve 1b dev, en güçlü tek kanal</span></div></div></div>
+<div class="row"><button id="lnext">Sonraki adım</button><button id="lreset">Başa dön</button></div></section>
+
+<section><h2>Wiki ve graf konuyu buluyor, belgeyi sıralayamıyor</h2>
+<div class="two"><div class="bars" id="rbars"></div><div style="display:grid;gap:18px"><div class="nums"><div><b>%80</b><span>doğru belgelerin wiki sayfalarında atıf alan kısmı</span></div></div><p>Bir varlık sayfası, o varlığın geçtiği bütün belgeleri gösterir. Hangisinin soruyu cevapladığını ayırt edemez.</p><p>Wiki 40,8 bin sayfa. Sayfaları Qwen3-8B yazdı, sayfalar birbirine [[link]] ile bağlı.</p></div></div>
+<p class="lead">nDCG@10, 1a dev. Aynı belgeler, aynı derinlik (ilk 100).</p></section>
+
+<section><h2>Kanallar puanla değil, sırayla birleşiyor</h2>
+<div class="two"><div><p style="font-size:1.2em;font-weight:600;margin-bottom:12px">puan(d) = Σ ağırlık / (60 + sıra)</p><div id="chs"></div><p class="lead" style="margin-top:12px">Ağırlığa basınca 1, ½ ve 0 arasında değişir. Sıralar örnek amaçlıdır.</p></div>
+<div><p style="margin-bottom:10px">Birleşik liste (puan × 1000)</p><ol class="fin" id="fin" aria-live="polite"></ol></div></div>
+<div class="nums"><div><b>.520 → .783</b><span>recall@100, BM25'ten nihai 1a havuzuna (dev)</span></div></div></section>
+
+<section><h2>Dil modeli tabanlı sıralayıcılar kazandı</h2>
+<div class="two"><div class="bars" id="rrbars"></div><div style="display:grid;gap:14px"><p><b>Kodlayıcı (MiniLM, BGE):</b> kısa web pasajlarıyla eğitilmiş. Uzun sorularda kelime benzerliğini ödüllendiriyor.</p><p><b>Çözücü (Qwen3-Reranker):</b> ilgililik tanımını talimat olarak okuyor. Puan, “yes” cevabının olasılığı.</p></div></div>
+<p class="lead">Aynı 100 aday (BM25 ⊕ dense), yalnızca sıralayıcının sırası. nDCG@10, 1a dev.</p></section>
+
+<section><h2 id="rh"></h2>
+<div class="row"><button data-res="1a" aria-pressed="true">1a</button><button data-res="1b" aria-pressed="false">1b</button></div>
+<div class="bars" id="resbars"></div><p class="info" id="resinfo"></p></section>
+
+<section><h2 id="th"></h2>
+<div class="row"><button data-tem="1a" aria-pressed="true">1a: 1.730 soru</button><button data-tem="1b" aria-pressed="false">1b: 3.976 adım</button></div>
+<div class="bars" id="tbars"></div>
+<p class="lead">nDCG@10 × 100. Koşullar birebir aynı değil: train kısmı seçimde kullanıldı, RETECO v1.1 tekrarlardan arındırılmış (1,17M ve 1,65M belge). Diğer sayılar TEMPO makalesinden.</p></section>
+
+<section><h2>Üç sonuç, üç eksik</h2>
+<div class="three"><div><b>Pasaja bölmek en ucuz kazanç</b>.115'ten .197'ye, model eklemeden.</div><div><b>Tarih eşleştirmek zayıf bir sinyal</b>Olaylar üzerinden aramak daha iyi sonuç verdi.</div><div><b>Belgeyi soruyla okuyan modeller fark yaratıyor</b>Aramada agent, sıralamada Qwen3-Reranker.</div></div>
+<div class="info"><b>Eksikler</b><ul><li>Gizli test setinde henüz ölçüm yok.</li><li>4B sıralayıcı 1b'nin train adımlarında çalıştırılamadı.</li><li>Daha büyük modellerle akıl yürütme deneyi, küme süresi bittiği için yarım kaldı.</li></ul></div>
+<p class="lead">Sırada: TEMPO etiketleriyle eğitilmiş bir sıralayıcı ve daha güçlü akıl yürütme.<br>Kaynaklar: <a href="https://datascienceuibk.github.io/RETECO/">RETECO</a>, <a href="https://arxiv.org/abs/2601.09523">TEMPO makalesi</a>, <a href="https://huggingface.co/datasets/DataScience-UIBK/RETECO-SemEval2027">veri seti</a>, <a href="https://github.com/ITU-NLP-Team/nlp-term-project">kodumuz</a></p></section>
+</main>
+<aside id="notes" hidden aria-label="Konuşma notu"></aside>
+<footer><button id="prev" aria-label="Önceki sahne">←</button><button id="next" aria-label="Sonraki sahne">→</button><span id="where"></span><button id="time" aria-label="Süre sayacı">4:00</button><button id="nb" aria-pressed="false">Not</button><button id="full">Tam ekran</button></footer>
+<script>
+{
+const NOTES=[
+ {
+  "t": "Açılış",
+  "s": 25,
+  "p": [
+   "Merhaba, biz ChronoFuse ekibiyiz. SemEval-2027'nin birinci görevi olan RETECO'da, zamansal akıl yürütme isteyen sorular için belge getiren bir sistem kurduk. Ben problemi ve veriyi anlatacağım. Ahmet Önder mimariyi, Ömer arama tarafını, Ahmet Kürşat da sonuçları anlatacak."
+  ]
+ },
+ {
+  "t": "Gerçek bir soru",
+  "s": 80,
+  "p": [
+   "*Tıkla: \"Belgelerdeki yılları göster\", ardından \"Aramalar ne buldu?\"*",
+   "Veri setinden gerçek bir soruyla başlayalım. Kullanıcı, 2023'te Bitcoin'de blok başına işlem sayısının neden arttığını soruyor. İlk akla gelen çözüm, 2023'ten bahseden belgeleri bulmak.",
+   "Bu sorunun beş doğru belgesi var. İçlerindeki yıllara bakalım. Hiçbirinde 2023 geçmiyor, yalnızca birinde 2021 var. Çünkü cevap bir tarih değil, bir olay: Ordinals denen protokolün çıkışı. Belgeler bu olayı anlatıyor ama yılını yazmıyor.",
+   "Peki klasik aramalar ne yapıyor? Kelime eşleştiren BM25, ilk yüz sonuçta beş belgenin hiçbirini bulamıyor. Anlamsal arama ikisini buluyor, dokuzuncu ve yirmi dokuzuncu sırada. Projenin zorluğu bu örnekte görünüyor."
+  ]
+ },
+ {
+  "t": "Görev ve veri",
+  "s": 55,
+  "p": [
+   "Veri 13 alandan geliyor: Bitcoin, tarih, hukuk, seyahat gibi StackExchange forumları. Yaklaşık 1,17 milyon belge ve 1.730 soru var. Örnekleme yapmadık, verinin tamamını kullandık.",
+   "İki alt görev var. 1a'da sorunun bütünü için belge sıralıyoruz. 1b'de soru akıl yürütme adımlarına bölünmüş, her adım için ayrı sıralıyoruz.",
+   "Metriğimiz nDCG@10. Doğru belgeler ilk ona girdi mi ve ne kadar üstte, bunu ölçüyor. Tüm seçimleri train üzerinde yaptık, dev'i yalnızca raporlama için kullandık."
+  ]
+ },
+ {
+  "t": "Tarih eşleştirmek işe yarıyor mu?",
+  "s": 80,
+  "p": [
+   "*Tıkla: \"Veri\" görünümünden \"Deney\" görünümüne geç.*",
+   "Az önceki örnek bir istisna mı diye bütün train setine baktık. İçinde yıl geçen sorularda, doğru belgelerin yüzde 34'ü sorudaki yılla örtüşüyor. BM25'in ilk ona koyduğu yanlış belgelerde bu oran yüzde 43. Yani yıl eşleşmesi, yanlış belgeyi biraz daha fazla işaret ediyor.",
+   "Bunu deneyle de sınadık. Yıl filtresi ekledik, sonuç düştü. Yıllardan bir varlık grafı kurduk, yine düştü. Yılları kural yerine bir dil modeline çıkarttık, o da kazandırmadı. En iyi durumda sonuç değişmedi.",
+   "Bu yüzden nihai sistemde tarih filtresi yok. Onun yerine olayları ve anlamı yakalamaya çalışan bir mimari kurduk. Onu Ahmet Önder anlatacak."
+  ]
+ },
+ {
+  "t": "Uçtan uca mimari",
+  "s": 95,
+  "p": [
+   "*Tıkla: \"Oynat\" ya da adımları tek tek ilerlet. Sonda 1a / 1b düğmesiyle farkı göster.*",
+   "Sistem iki kısımdan oluşuyor. Çevrimdışı kısım her alan için bir kez çalışıyor, çevrimiçi kısım her soru için.",
+   "Önce belgeleri 200 kelimelik pasajlara bölüyoruz, 2,41 milyon pasaj çıkıyor. Bunları üç şekilde indeksliyoruz: BM25, Qwen3-Embedding ve akıl yürütme için eğitilmiş ReasonIR-8B. Ayrıca küçük bir dil modeli her belgeden olay ve varlık çıkarıyor, bu da dördüncü indeks.",
+   "Soru gelince Qwen3-8B onu genişletiyor. Her genişletme ayrı bir arama kanalı oluyor. Kanalların sonuçlarını tek listede birleştiriyoruz, en iyi yüz adayı da bir yeniden sıralayıcıya veriyoruz.",
+   "İki alt görevin son hali farklı. 1a'da sekiz kanallı havuz ve 4 milyar parametreli sıralayıcı seçildi. 1b'de agentic arama içeren beş kanallı havuz ve BGE seçildi. Bu seçimi elle değil, train skoruyla yaptık."
+  ]
+ },
+ {
+  "t": "Neden pasaj?",
+  "s": 50,
+  "p": [
+   "*Tıkla: \"Belge puanı\" ve \"Pasaj puanı\" arasında geç.*",
+   "En ucuz kazanç buradan geldi. Bazı belgeler tek cümle, bazıları megabaytlarca metin. Uzun belgeyi bütün olarak puanlarsak, işe yarayan tek paragraf kalabalıkta kayboluyor.",
+   "Pasajlara bölüp belgeye en iyi pasajının puanını verince BM25 0,115'ten 0,197'ye çıktı. Parametreleri değiştirmedik ve model eklemedik. Yaklaşık yüzde 70 artış demek bu."
+  ]
+ },
+ {
+  "t": "Modeller ve quantization",
+  "s": 95,
+  "p": [
+   "*Tıkla: tabloda bir modele basınca görevi ve maliyeti açılır.*",
+   "Bütün modeller açık ağırlıklı. Hiçbirini bu veriyle eğitmedik, ücretli bir API de kullanmadık.",
+   "Quantization sorusuna net cevap verelim: raporladığımız sonuçlarda 4 bit ya da 8 bit quantization yok. Modeller yarı hassasiyette, yani 16 bit çalıştı. Dil modelleri, ReasonIR ve Qwen sıralayıcılar bf16; embedding modeli, MiniLM ve BGE fp16. Pasaj vektörlerini de fp16 sakladık.",
+   "Buna ihtiyacımız da olmadı. En büyük modelimiz 8 milyar parametreli, 16 bitte ağırlıkları yaklaşık 16 gigabayt. Kullandığımız A100'lerde 80 gigabayt bellek vardı.",
+   "Kodda 4 bitlik iki model var ama sonuçlara girmiyor. Biri GPU'suz dizüstünde deneme yapmak için küçük bir Qwen. Diğeri Gemma, onun da deneyi küme süremiz bittiği için tamamlanmadı.",
+   "En pahalı aşama ReasonIR ile pasajları vektöre çevirmekti, 20 GPU saati sürdü. Arama tarafını Ömer anlatacak."
+  ]
+ },
+ {
+  "t": "Soruyu genişletmek",
+  "s": 65,
+  "p": [
+   "*Tıkla: kanal çubuklarına basınca ne yaptığı açılır.*",
+   "Sorudaki kelimeler çoğu zaman cevaptaki kelimeler değil. O yüzden Qwen3-8B'ye soruyu dört farklı şekilde genişlettirdik.",
+   "Birincisi, varsayımsal bir cevap yazdırıp onunla aramak. İkincisi, soruyu alt sorgulara bölmek. Üçüncüsü bizim komşu olaylar dediğimiz yöntem: sorudaki olayın nedenlerini, öncesini ve sonrasını buldurup her birini ayrı arıyoruz. Baştaki Bitcoin örneğinde ihtiyaç duyduğumuz şey tam olarak buydu.",
+   "Dördüncüsü, modelin akıl yürütmesini ReasonIR'a vermek. O da 1a'da 0,336 ile bu dördünün en yükseği."
+  ]
+ },
+ {
+  "t": "Agentic RAG",
+  "s": 60,
+  "p": [
+   "*Tıkla: \"Sonraki adım\" ile iki turu yürüt.*",
+   "En güçlü tek kanalımız agentic RAG. Buradaki fark, modelin arama sonuçlarını okuyup yeniden araması.",
+   "İlk aramadan beş belge görüyor. İşe yarayanları işaretliyor, hangi bilginin eksik olduğunu yazıyor ve üç yeni sorgu üretiyor. Bunu iki tur yapıyoruz, soru başına en fazla altı yeni sorgu ediyor. Sonunda bütün listeleri birleştiriyoruz, işaretlenen belgelere iki kat ağırlık veriyoruz.",
+   "Tek başına iki alt görevde de 0,359 alıyor."
+  ]
+ },
+ {
+  "t": "RAG yaklaşımlarını karşılaştırdık",
+  "s": 60,
+  "p": [
+   "Aynı veri üzerinde beş RAG tasarımını karşılaştırdık. Klasik vektör araması 0,297. Bilgi grafı 0,048'de kaldı. Obsidian tarzı, 40 bin sayfalık bir wiki de kurduk, o da 0,123 aldı.",
+   "Wiki'nin düşük kalması şaşırtıcı, çünkü sayfaları doğru belgelerin yüzde 80'ine atıf veriyor. Sorun şu: Bitcoin sayfası Bitcoin geçen çok sayıda belgeyi gösteriyor. Nereye bakılacağını söylüyor ama hangisinin daha iyi olduğunu söyleyemiyor. Sıralama için bir modelin belgeyi soruyla birlikte okuması gerekiyor."
+  ]
+ },
+ {
+  "t": "Kanalları birleştirmek",
+  "s": 55,
+  "p": [
+   "*Tıkla: ReasonIR ağırlığını ½ yap, birinci sıra B'den A'ya geçer.*",
+   "Elimizde farklı ölçeklerde puan veren kanallar var, puanları doğrudan toplayamayız. Bu yüzden yalnızca sıraya bakan RRF yöntemini kullandık. Bir belge birkaç listede birden üstteyse öne çıkıyor.",
+   "Burada küçük bir örnek var. Bir kanalın ağırlığını yarıya indirince sıralama değişiyor. Gerçek sistemde kanalları ve ağırlıkları train üzerinde tek tek ekleyerek seçtik. Havuzun ilk yüzü doğru belgelerin yaklaşık yüzde 78'ini içeriyor, BM25'te bu yüzde 52. Kalan iş bu yüz adayı doğru sıralamak, onu da Ahmet Kürşat anlatacak."
+  ]
+ },
+ {
+  "t": "Yeniden sıralayıcılar",
+  "s": 65,
+  "p": [
+   "Dört sıralayıcıyı aynı yüz aday üzerinde karşılaştırdık. Başlangıç listemiz 0,281.",
+   "MiniLM ve BGE bu listeyi iyileştirmek yerine bozuyor: 0,179 ve 0,215. Bunlar kısa web pasajlarıyla eğitilmiş modeller, uzun sorularda kelime benzerliğine takılıyorlar.",
+   "Qwen sıralayıcılar dil modeli tabanlı. Onlara ilgililiğin tanımını yazıyla verebiliyoruz: belge, sorunun olayları ve dönemi hakkında kanıt içeriyor mu? Model evet ya da hayır diyor, evet olasılığını puan olarak alıyoruz. 4 milyarlık sürüm aynı listeyi 0,352'ye çıkardı."
+  ]
+ },
+ {
+  "t": "Baştan sona kazanç",
+  "s": 65,
+  "p": [
+   "*Tıkla: 1a / 1b.*",
+   "1a'da adım adım bakalım. Resmi baz çizgisi 0,115. Pasajlarla 0,197, embedding ile 0,297, ReasonIR ile 0,315 ve nihai sistemle 0,387. Baz çizgisinin yaklaşık 3,4 katı. 1b'de de 0,118'den 0,365'e çıktık.",
+   "Burada ilginç bir sonuç var. Agentic arama havuzu 0,346'dan 0,368'e çıkarıyor. Ama üstüne 4B sıralayıcı koyunca bu avantaj kayboluyor, çünkü ilk yüzdeki doğru belge oranı aynı. Sıralayıcı o belgeleri zaten yukarı taşıyor. O yüzden 1a'nın nihai sisteminde agentic kanal yok."
+  ]
+ },
+ {
+  "t": "TEMPO tablosu",
+  "s": 50,
+  "p": [
+   "Yayımlanmış sistemlerle de karşılaştırdık. 1.730 sorunun tamamında 33,4 aldık, en iyi tekil getirici olan DiVeR 32,0'da. Adım bazında ise ReasonIR 35,0 ile bizim önümüzde.",
+   "İki notumuz var. Bu soruların train kısmını seçim yaparken kullandık ve bizim veri sürümümüzde tekrar eden belgeler ayıklanmış. Yani karşılaştırma birebir aynı koşullarda değil. GPT-4o'nun akıl yürütmesini kullanan ReasonIR de 41,0 ile açık ara önde."
+  ]
+ },
+ {
+  "t": "Sınırlılıklar ve kapanış",
+  "s": 60,
+  "p": [
+   "Eksiklerimiz de var. Gizli test setinde henüz ölçüm yapmadık, değerlendirme ocakta başlıyor. Küme süremiz bittiği için 4B sıralayıcıyı 1b'nin train adımlarında çalıştıramadık. Daha büyük modellerle akıl yürütme deneyi de yarım kaldı.",
+   "Üç şeyi aklınızda tutmanızı isteriz. Pasaja bölmek, eklediğimiz tarih mekanizmalarının hepsinden daha çok işe yaradı. Tarih eşleştirmek bu veride iyi bir sinyal değil. Belgeyi soruyla birlikte okuyan dil modelleri ise hem aramada hem sıralamada fark yarattı.",
+   "Kodumuz açık. Dinlediğiniz için teşekkürler, sorularınızı alabiliriz."
+  ]
+ }
+];
+const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)];
+const press=(b,v)=>b.setAttribute('aria-pressed',v);
+const fmt=v=>v<1?v.toFixed(3).slice(1):v.toFixed(1);
+// rows: [etiket, değer, sınıf, açıklama]
+const bars=(id,rows,max,f=fmt,info)=>{const t=info?'button':'div';
+ $(id).innerHTML=rows.map(r=>`<${t} class="bar ${r[2]||''}" ${info?'aria-pressed="false"':''}><span>${r[0]}</span><i style="--v:${r[1]/max}">${f(r[1])}</i></${t}>`).join('');
+ if(info){const bs=[...$(id).children],pick=i=>{bs.forEach((b,j)=>press(b,i===j));$(info).innerHTML=`<b>${rows[i][0]}.</b> ${rows[i][3]}`};bs.forEach((b,i)=>b.onclick=()=>pick(i));pick(rows.findIndex(r=>r[2]==='pt'))}};
+
+// sahne 2
+$('docs').innerHTML=[['Inscription ve Ordinals nedir','yok',0],['Witness verisi blok sınırını nasıl genişletti','2021',9],['Ordinals sonrası blok boyutundaki artış','yok',29],['Ordinals verisiyle ücret ve fiyat tahmini','yok',0],['UTXO modeli nasıl çalışır','yok',0]]
+ .map(d=>`<div><span>${d[0]}</span><em class="y">Geçen yıl: ${d[1]}</em><em class="r">BM25: ilk 100'de yok<br>Dense: ${d[2]?`<span class="hot">${d[2]}. sıra</span>`:"ilk 100'de yok"}</em></div>`).join('');
+for(const[b,c]of[['by','showy'],['br','showr']])$(b).onclick=()=>press($(b),$('docs').classList.toggle(c));
+
+// sahne 4
+const date={Veri:[[['Doğru belgeler',34,'us'],['BM25 ilk 10, yanlış belgeler',42.6,'pt']],60,v=>'%'+String(v).replace('.',','),'Sorudaki yılla (±1) örtüşen belge oranı, içinde yıl geçen train soruları. Yanlış belgeler sorudaki yılı daha sık tekrarlıyor.'],
+ Deney:[[['BM25, pasaj (referans)',.197,'us'],['+ yıl önseli',.197],['+ LLM ile dönem filtresi',.195],['+ yıl filtresi',.168,'pt'],['+ varlık ve yıl grafı',.161,'pt']],.25,fmt,"nDCG@10, 1a dev. Yıl önselinin train'de seçilen ağırlığı 0,05, yani neredeyse kapalı. Hiçbiri referansı geçemedi."]};
+const drawDate=k=>{const d=date[k];bars('dbars',d[0],d[1],d[2]);$('dinfo').textContent=d[3];[...$('dsw').children].forEach(b=>press(b,b.textContent===k))};
+$('dsw').innerHTML=Object.keys(date).map(k=>`<button>${k}</button>`).join('');[...$('dsw').children].forEach(b=>b.onclick=()=>drawDate(b.textContent));drawDate('Veri');
+
+// sahne 5: [x,y,w,h,başlık,alt satır,adım,yalnızca]
+const N={corpus:[12,96,130,58,'Belgeler','1,17M',1],pass:[190,46,165,58,'Pasajlar','200 kelime, 2,41M',1],meta:[190,176,165,58,'Metaveri','Qwen3-1.7B',2,'1a'],
+ bm:[405,34,170,44,'BM25','',2],emb:[405,86,170,44,'Qwen3-Emb.-0.6B','',2],rir:[405,138,170,44,'ReasonIR-8B','',2],mi:[405,190,170,44,'Metaveri indeksi','',2,'1a'],
+ q:[12,346,130,58,'Soru / adım','',3],llm:[190,346,165,58,'Genişletme','Qwen3-8B',3],ag:[405,346,170,58,'Agentic RAG','2 tur, Qwen3-8B',4,'1b'],
+ ch:[640,110,150,110,'Kanallar','',4],pool:[840,190,140,58,'Havuz','ağırlıklı RRF',5],rr:[1020,66,150,58,'Sıralayıcı','',6],fu:[1020,194,150,50,'RRF','',6],out:[1020,320,150,50,'İlk 10 belge','',6]};
+const E=[['corpus','pass'],['corpus','meta','1a'],['pass','bm'],['pass','emb'],['pass','rir'],['meta','mi','1a'],['bm','ch'],['emb','ch'],['rir','ch'],['mi','ch','1a'],['q','llm'],['llm','ch'],['llm','ag','1b'],['ag','ch','1b'],['ch','pool'],['pool','rr','1a'],['ch','rr','1b'],['pool','fu'],['rr','fu'],['fu','out']];
+const path=(a,b)=>{const A=N[a],B=N[b];if(A[0]===B[0]){const x=A[0]+A[2]/2;return`M${x} ${A[1]+A[3]}L${x} ${B[1]-6}`}
+ if(a==='llm'&&b==='ch')return`M355 362C420 290 690 325 690 228`;
+ if(a==='ag')return`M575 375C740 375 740 330 740 228`;
+ const x=A[0]+A[2],y=A[1]+A[3]/2,X=B[0]-6,Y=B[1]+B[3]/2,m=(x+X)/2;return`M${x} ${y}C${m} ${y} ${m} ${Y} ${X} ${Y}`};
+$('arch').innerHTML=`<defs><marker id="ar" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#7f9cc6"/></marker></defs><rect x="0" y="0" width="592" height="256" rx="6" fill="#f1f6fd"/><text class="cap" x="12" y="24">Çevrimdışı, alan başına bir kez</text><text class="cap" x="12" y="330">Çevrimiçi, her soru için</text>`
+ +E.map((e,i)=>`<path class="ed" id="e${i}" d="${path(e[0],e[1])}" marker-end="url(#ar)"/>`).join('')
+ +Object.entries(N).map(([k,n])=>{const x=n[0]+n[2]/2,y=n[1]+n[3]/2;return`<g class="nd" id="n-${k}"><rect x="${n[0]}" y="${n[1]}" width="${n[2]}" height="${n[3]}" rx="5"/><text x="${x}" y="${y+(n[5]||k==='ch'||k==='rr'?-3:5)}">${n[4]}</text><text class="s" x="${x}" y="${y+16}">${n[5]}</text></g>`}).join('');
+let step=0,sub='1a',tm;
+const say=()=>[`<b>Genel görünüm.</b> Oynat'a basın ya da İleri ile adım adım ilerleyin. 1a ve 1b için train'de farklı bileşenler seçildi.`,
+ `<b>1. Pasajlar.</b> Belgeler 200 kelimelik parçalara bölünür. Belge, en iyi pasajının puanını alır.`,
+ `<b>2. İndeksler.</b> BM25 kelimeye, Qwen3-Embedding anlama bakar. ReasonIR-8B akıl yürütme gerektiren aramalar için eğitilmiştir.`+(sub==='1a'?` Metaveri indeksi olay ve varlıkları tutar.`:` Metaveri indeksi 1b'de seçilmedi.`),
+ `<b>3. Genişletme.</b> Qwen3-8B, BM25'in ilk 5 sonucunu da görebilir. Varsayımsal cevap, alt sorgular, komşu olaylar ve akıl yürütme yazar.`,
+ sub==='1a'?`<b>4. Kanallar.</b> Ağırlık 1: komşu olaylar, ReasonIR, alt sorgular. Ağırlık ½: ReasonIR + akıl yürütme, dense (pasaj ve belge), query2doc, metaveri.`:`<b>4. Kanallar.</b> Ağırlık 1: agentic RAG. Ağırlık ½: LLM anahtar kelimeleri, dense (pasaj ve belge), ReasonIR + akıl yürütme.`,
+ `<b>5. Havuz.</b> Listeler ağırlıklı RRF ile birleşir. Kanallar ve ağırlıklar train üzerinde birer birer eklenerek seçildi.`,
+ sub==='1a'?`<b>6. Yeniden sıralama.</b> Qwen3-Reranker-4B havuzun ilk 100 belgesini puanlar. Sonuç havuzla RRF ile birleşir: .387.`:`<b>6. Yeniden sıralama.</b> BGE, BM25 ⊕ dense listesinin ilk 100 belgesini sıralar. Sonuç havuzla RRF ile birleşir: .365.`][step];
+const arch=()=>{for(const k in N){const n=N[k],c=$('n-'+k).classList;c.toggle('off',!!n[7]&&n[7]!==sub);c.toggle('now',n[6]===step&&!(n[7]&&n[7]!==sub));c.toggle('past',n[6]<step)}
+ E.forEach((e,i)=>{const c=$('e'+i).classList;c.toggle('off',!!e[2]&&e[2]!==sub);c.toggle('now',N[e[1]][6]===step&&!(e[2]&&e[2]!==sub))});
+ $('n-ch').lastChild.textContent=sub==='1a'?'8 kanal':'5 kanal';$('n-rr').lastChild.textContent=sub==='1a'?'Qwen3-Rer.-4B':'BGE-v2-m3';
+ $('ainfo').innerHTML=say();all('[data-sub]').forEach(b=>press(b,b.dataset.sub===sub))};
+const stop=()=>{clearInterval(tm);tm=0;$('play').textContent='Oynat'};
+const mv=d=>{stop();step=(step+d+7)%7;arch()};
+$('aprev').onclick=()=>mv(-1);$('anext').onclick=()=>mv(1);
+$('play').onclick=()=>{if(tm)return stop();step=1;arch();$('play').textContent='Durdur';tm=setInterval(()=>{if(step===6)return stop();step++;arch()},4500)};
+all('[data-sub]').forEach(b=>b.onclick=()=>{sub=b.dataset.sub;arch()});arch();
+
+// sahne 6
+$('page').innerHTML=Array.from({length:60},(_,i)=>`<i class="${i===31?'best':''}"></i>`).join('');
+const pg=s=>{$('page').classList.toggle('split',s);press($('pd'),!s);press($('pp'),s);$('pv').textContent=s?'.197':'.115';$('pcap').textContent=s?'Belge, en iyi pasajının puanını alır (MaxP).':'Uzun belge tek parça puanlanır. İşe yarayan paragraf kaybolur.'};
+$('pd').onclick=()=>pg(false);$('pp').onclick=()=>pg(true);pg(false);
+
+// sahne 7
+const M=[['ReasonIR-8B','8B','bf16','Akıl yürütmeli arama. Llama-3.1-8B tabanlı kodlayıcı. 2,41M pasajı vektöre çevirmek 20 GPU-saat sürdü. Vektörler fp16 saklandı.'],['Qwen3-8B','8B','bf16','Sorgu genişletme, agent ve wiki yazımı. vLLM ile çalıştı, 1.730 soru geçiş başına 9 dakika.'],['Qwen3-1.7B','1,7B','bf16','1,17M belgeden dönem, olay ve varlık çıkardı. 11 GPU-saat.'],['Qwen3-Embedding-0.6B','0,6B','fp16','Anlamsal arama. 2,41M pasaj 3,5 GPU-saat.'],['Qwen3-Reranker-4B','4B','bf16','1a sıralayıcısı. 100 aday 3,8 saniye. Agentic havuz deneyi Kaggle T4 üzerinde fp16 ile puanlandı.'],['Qwen3-Reranker-0.6B','0,6B','bf16','Küçük sıralayıcı. 100 aday 1,05 saniye.'],['BGE-reranker-v2-m3','568M','fp16','1b sıralayıcısı, kodlayıcı tabanlı.'],['MiniLM-L12','33M','fp16','Karşılaştırma için en küçük sıralayıcı.']];
+$('models').innerHTML=M.map(m=>`<tr><td><button aria-pressed="false">${m[0]}</button></td><td>${m[1]}</td><td>${m[2]}</td></tr>`).join('');
+const mb=[...$('models').querySelectorAll('button')],pm=i=>{mb.forEach((b,j)=>press(b,i===j));$('minfo').innerHTML=`<b>${M[i][0]}.</b> ${M[i][3]}`};mb.forEach((b,i)=>b.onclick=()=>pm(i));pm(0);
+
+// sahne 8, 10, 12
+bars('qbars',[['BM25, pasaj',.197,'','Genişletme yok, karşılaştırma için.'],['Alt sorgular',.218,'','Soru üç alt sorguya ve bir olay zincirine bölünür. Her biri BM25 ile aranır, listeler RRF ile birleşir.'],['Varsayımsal cevap',.242,'','query2doc: model kısa bir cevap yazar, onunla aranır. BM25 geri bildirimi olan sürüm.'],['Komşu olaylar',.278,'pt','Sorudaki olayın nedenleri, öncesi, sonrası ve eş zamanlı gelişmeler: 4 ila 6 olay. Her biri BM25 ve dense ile aranır. Recall@100 .750.'],['ReasonIR',.315,'','Genişletme yok. Tek başına en güçlü getirici.'],['ReasonIR + akıl yürütme',.336,'','Qwen3-8B\'nin akıl yürütme metni sorguya eklenir. ReasonIR\'a göre fark dev\'de istatistiksel olarak anlamlı değil.']],.4,fmt,'qinfo');
+bars('rbars',[['Graf RAG',.048,'pt'],['LLM wiki',.123,'pt'],['LLM wiki + bir link',.151,'pt'],['Metaveri BM25',.184],['Klasik vektör RAG',.297],['Agentic RAG',.359,'us']],.4);
+bars('rrbars',[['Sıralayıcı yok',.281],['MiniLM-L12',.179,'pt'],['BGE-v2-m3',.215,'pt'],['Qwen3-Reranker-0.6B',.283,'us'],['Qwen3-Reranker-4B',.352,'us']],.4);
+
+// sahne 9
+const L=[['Başlangıç','ReasonIR ve komşu olay listeleri'],['Okuma','İlk 5 yeni belge'],['Eksik bilgi','İlgilileri işaretle, eksiği yaz'],['Yeni arama','3 sorgu, BM25 ⊕ dense'],['Birleştirme','RRF ile tek liste']];
+const S=[[0,'İlk liste hazır. 1b\'de başlangıç, adımın kendi ReasonIR aramasıdır.',0],[1,'1. tur: Qwen3-8B sonuçları okur.',0],[2,'1. tur: işe yarayan belgeleri işaretler ve hangi kanıtın eksik olduğunu yazar.',0],[3,'1. tur: eksik kanıt için üç yeni sorgu arar.',3],[1,'2. tur: yeni gelen sonuçları okur.',3],[2,'2. tur: yeniden işaretler, hâlâ eksik olanı yazar.',3],[3,'2. tur: üç sorgu daha arar.',6],[4,'Bütün listeler birleşir. Başlangıç listesi ve işaretlenen belgeler iki kat ağırlık alır.',6]];
+$('loop').innerHTML=L.map(l=>`<div><b>${l[0]}</b>${l[1]}</div>`).join('');let ls=0;
+const lp=()=>{[...$('loop').children].forEach((d,i)=>d.classList.toggle('now',i===S[ls][0]));$('linfo').textContent=S[ls][1];$('lq').textContent=S[ls][2]};
+$('lnext').onclick=()=>{ls=(ls+1)%S.length;lp()};$('lreset').onclick=()=>{ls=0;lp()};lp();
+
+// sahne 11
+const C=[['BM25','ACEBD',1],['Dense','BADCE',1],['ReasonIR','BDAEC',1]];
+const rrf=()=>{const s={};for(const[,o,w]of C)[...o].forEach((d,i)=>s[d]=(s[d]||0)+w/(61+i));
+ $('fin').innerHTML=Object.entries(s).sort((a,b)=>b[1]-a[1]).map(([d,v])=>`<li><span>Belge ${d}</span><span>${(v*1000).toFixed(2).replace('.',',')}</span></li>`).join('');
+ [...$('chs').querySelectorAll('button')].forEach((b,i)=>b.textContent='× '+({1:'1',.5:'½',0:'0'})[C[i][2]])};
+$('chs').innerHTML=C.map(c=>`<div class="ch"><b>${c[0]}</b><button aria-label="${c[0]} ağırlığı"></button><span>${c[1]}</span></div>`).join('');
+[...$('chs').querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>{C[i][2]={1:.5,.5:0,0:1}[C[i][2]];rrf()});rrf();
+
+// sahne 13, 14
+const R={'1a':['Baz çizgisinin 3,4 katı: .115\'ten .387\'ye',[['Resmi BM25',.115],['BM25, pasaj',.197],['Qwen3-Embedding',.297],['ReasonIR-8B',.315],['Hibrit havuz',.346],['ChronoFuse',.387,'us']],'Agentic kanal havuzu .346\'dan .368\'e çıkarıyor. 4B sıralayıcıdan sonra ise agentic\'li sistem .377, agentic\'siz .387. Recall@100 ikisinde de aynı (.782 ve .783). Train skoru da agentic\'siz havuzu seçti.'],
+ '1b':['Adımlarda baz çizgisinin 3,1 katı: .118\'den .365\'e',[['Resmi BM25',.118],['BM25, pasaj',.223],['Qwen3-Embedding',.314],['ReasonIR-8B',.326],['Agentic RAG',.359],['Hibrit havuz',.364],['ChronoFuse',.365,'us']],'Kazancın neredeyse tamamı havuzdan geliyor. BGE sıralayıcının katkısı çok küçük. 4B sıralayıcı burada çalıştırılamadı.']};
+const res=k=>{$('rh').textContent=R[k][0];bars('resbars',R[k][1],.42);$('resinfo').textContent=R[k][2];all('[data-res]').forEach(b=>press(b,b.dataset.res===k))};all('[data-res]').forEach(b=>b.onclick=()=>res(b.dataset.res));res('1a');
+const TT={'1a':['TEMPO sorularında en iyi tekil getiriciyi geçtik',[['ReasonIR + GPT-4o',41.0],['ChronoFuse',33.4,'us'],['DiVeR',32.0],['E5',30.4],['SFR',30.0],['ReasonIR',27.2],['BM25',10.8]]],'1b':['Adımlarda ReasonIR hâlâ önümüzde',[['ReasonIR',35.0,'pt'],['ChronoFuse',33.4,'us'],['DiVeR',33.3],['SFR',33.3],['E5',32.1],['Qwen',28.2],['BM25',10.8]]]};
+const tem=k=>{$('th').textContent=TT[k][0];bars('tbars',TT[k][1],44,v=>v.toFixed(1).replace('.',','));all('[data-tem]').forEach(b=>press(b,b.dataset.tem===k))};all('[data-tem]').forEach(b=>b.onclick=()=>tem(b.dataset.tem));tem('1a');
+
+// gezinme, not, sayaç
+const T=[['Ayşegül Terzi','Problem ve veri',0],['Ahmet Önder Önlü','Mimari ve modeller',4],['Ömer Kürşat Uçarer','Arama stratejileri',7],['Ahmet Kürşat Sonkur','Sıralama ve sonuçlar',11]];
+const sec=all('section');let cur=-1,sp=-1,left=240,run=0;
+$('tabs').innerHTML=T.map(t=>`<button>${t[1]}<br>${t[0]}</button>`).join('');
+const clock=()=>{const a=Math.abs(left);$('time').textContent=(left<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0')+(run?'':' ▸');$('time').classList.toggle('low',left<=30)};
+const toggle=()=>{if(run){clearInterval(run);run=0}else run=setInterval(()=>{left--;clock()},1000);clock()};
+const go=(i,h=true)=>{i=Math.max(0,Math.min(sec.length-1,i));if(i===cur)return;stop();cur=i;sec.forEach((s,j)=>s.classList.toggle('on',i===j));$('main').scrollTop=0;
+ const p=T.findLastIndex(t=>t[2]<=i);if(p!==sp){sp=p;left=240;clock()}
+ [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-current',j===p));
+ const n=NOTES[i];$('where').textContent=`${i+1} / ${sec.length}  ${n.t} (${n.s} sn)`;
+ $('notes').replaceChildren(...n.p.map(x=>{const e=document.createElement('p');e.textContent=x.replace(/^\*|\*$/g,'');if(x[0]==='*')e.className='c';return e}));
+ if(h)history.replaceState(null,'','#sahne-'+(i+1))};
+[...$('tabs').children].forEach((b,j)=>b.onclick=()=>go(T[j][2]));
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('time').onclick=toggle;
+const note=()=>{const n=$('notes');n.hidden=!n.hidden;press($('nb'),!n.hidden)};$('nb').onclick=note;
+const full=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch(()=>{})};$('full').onclick=full;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase(),f={arrowright:()=>go(cur+1),pagedown:()=>go(cur+1),arrowleft:()=>go(cur-1),pageup:()=>go(cur-1),n:note,t:toggle,f:full}[k];if(f){e.preventDefault();f()}});
+const fromHash=()=>go((parseInt(location.hash.slice(7))||1)-1,false);addEventListener('hashchange',fromHash);clock();fromHash();
+}
+</script></body></html>

@@ -28,8 +28,10 @@ length normalisation buries the one relevant paragraph of long dumps.
 entity--year graph \rBmA{}$\rightarrow$\rBmKgA{}. LLM-inferred periods do not change this: the
 period filter costs a little for BM25 (\rMetaTfBmA{}) and dense retrieval (\rDenseA{}$\rightarrow$\rMetaTfDenseA{}),
 and the period prior is switched off on 1b and gives no gain on 1a train. Table~\ref{tab:data}
-explains why: gold documents mention years less often, and overlap the question's years less
-often, than the non-relevant documents BM25 retrieves. RM3 also hurts (\rRmA{}).
+explains why: gold documents mention years, and overlap the question's years, less often than
+BM25's non-relevant ones. Explicit directional constraints (\emph{before}, \emph{prior to},
+\emph{until}, \emph{after} or \emph{since} $+$ year) are also rare: they match 5.3\% of train
+questions and 1.0\% of train steps. RM3 also hurts (\rRmA{}).
 
 \paragraph{Dense and reasoning-trained retrieval.} Qwen3-Embedding reaches \rDenseA{} / \rDenseB{}
 and ReasonIR-8B, the strongest single retriever, \rRirA{} / \rRirB{}. Appending Qwen3-8B's

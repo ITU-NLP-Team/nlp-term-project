@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <title>ChronoFuse sunumu</title>
-<meta name="claude:search" content="ChronoFuse projesinin 15 sahnelik etkileşimli Türkçe sunumu: SemEval-2027 RETECO için zamansal belge getirme sistemi. Dört konuşmacıya bölünmüş, adım adım oynatılan mimari şeması, RRF hesaplayıcısı, model tablosu, sonuç grafikleri, konuşma notları ve dört dakikalık sayaç içerir. Lacivert ve beyaz slayt destesi.">
+<meta name="claude:search" content="ChronoFuse projesinin 16 sahnelik etkileşimli Türkçe sunumu: SemEval-2027 RETECO için zamansal belge getirme sistemi. Dört konuşmacıya bölünmüş, adım adım oynatılan mimari şeması, RRF hesaplayıcısı, model tablosu, sonuç grafikleri, konuşma notları ve dört dakikalık sayaç içerir. Lacivert ve beyaz slayt destesi.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
@@ -91,14 +91,28 @@ footer button{min-height:44px;padding:4px 14px}
 #time{font-variant-numeric:tabular-nums;font-weight:600;min-width:5.4em}#time.low{background:var(--hot);border-color:var(--hot);color:#fff}
 @media(max-width:820px){section{justify-content:flex-start}.two,.three{grid-template-columns:minmax(0,1fr)}.docs,.loop{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:minmax(0,9.5em) minmax(0,1fr)}#where{display:none}footer{justify-content:space-between}#full{display:none}table{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.kick{font-weight:600;color:var(--blue)}.dark .kick{color:#ff8a4c;font-size:1.2em}
+.dark h1.pt{font-size:clamp(40px,6.4vw,96px)}
+.io{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}
+.io>div{border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:6px;padding:18px 20px}
+.io h3{margin:0 0 12px;font-size:1.2em;line-height:1.25;color:var(--navy)}
+.io dl{margin:0;display:grid;grid-template-columns:4em minmax(0,1fr);gap:10px 12px;line-height:1.45}.io dt{color:var(--soft)}.io dd{margin:0}
+@media(max-width:820px){.io{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header id="tabs" aria-label="Bölümler"></header>
 <main id="main" tabindex="-1">
 
-<section class="dark"><h1>ChronoFuse</h1>
-<p class="lead" style="font-size:1.3em">Zamansal akıl yürütme isteyen sorular için belge getirme. SemEval-2027 Task 1 (RETECO), Track 1.</p>
-<div class="nums"><div><b>.115 → .387</b><span>nDCG@10, bütün soru (1a), dev</span></div><div><b>.118 → .365</b><span>nDCG@10, adım bazında (1b), dev</span></div></div>
-<p class="lead">Ahmet Önder Önlü, Ayşegül Terzi, Ömer Kürşat Uçarer, Ahmet Kürşat Sonkur<br>İstanbul Teknik Üniversitesi, Doğal Dil İşleme dönem projesi</p></section>
+<section class="dark"><p class="kick">SemEval-2027 Task 1 · RETECO: Reasoning-Oriented Retrieval</p>
+<h1 class="pt">Temporal Grounded Retrieval</h1>
+<p style="font-size:2em;line-height:1.15;font-weight:700;color:#6ec1ff">ChronoFuse</p>
+<div style="display:grid;gap:10px"><p style="font-size:1.2em;font-weight:600">Ahmet Önder Önlü, Ayşegül Terzi, Ömer Kürşat Uçarer, Ahmet Kürşat Sonkur</p>
+<p style="font-size:.95em;color:#a9c3e8;letter-spacing:.02em">İstanbul Teknik Üniversitesi · BLG 505 Doğal Dil İşleme</p></div></section>
+
+<section><div style="display:grid;gap:8px"><p class="kick">RETECO Track 1 · TEMPO</p><h2>Problem tanımı: Temporal Grounded Retrieval</h2></div>
+<p style="font-size:1.15em">Sisteme zamana dayalı bir soru ve o alanın belge koleksiyonu verilir. Sistem, <b>konusu soruyla ilgili olan ve sorunun gerektirdiği döneme uyan</b> belgeleri bulup sıralar. Belgede bir tarihin geçmesi yetmez, belgenin sorulan dönemi gerçekten anlatması gerekir.</p>
+<div class="io"><div><h3>1a: Temporal Retrieval</h3><dl><dt>Girdi</dt><dd>Sorunun tamamı ve alanın belgeleri</dd><dt>Çıktı</dt><dd>Bütün soru için sıralı belge listesi</dd></dl></div>
+<div><h3>1b: Step-wise Temporal Retrieval</h3><dl><dt>Girdi</dt><dd>Sorunun akıl yürütme adımları ve alanın belgeleri</dd><dt>Çıktı</dt><dd>Her adım için ayrı sıralı belge listesi</dd></dl></div></div>
+<p class="info" style="min-height:0"><b>Neden zor?</b> Bir belge doğru konuyu ama yanlış dönemi anlatabilir. Birçok soru birden fazla dönemden kanıt ister, güçlü sistemler bile bu dönemlerin hepsini bulamayabiliyor.</p></section>
 
 <section><h2>Soru 2023'ü soruyor, doğru belgeler 2023'ten bahsetmiyor</h2>
 <p class="q">“Why was there a jump in transactions per block in <mark>2023</mark>?”</p>
@@ -108,8 +122,8 @@ footer button{min-height:44px;padding:4px 14px}
 
 <section><h2>13 alan, 1,17 milyon belge, örnekleme yok</h2>
 <div class="nums"><div><b>1.730</b><span>soru (1.211 train, 519 dev)</span></div><div><b>3.976</b><span>akıl yürütme adımı</span></div><div><b>3,6</b><span>soru başına doğru belge</span></div></div>
-<div class="three"><div><b>1a: bütün soru</b>Soru verilir, belgeler sorunun tamamına göre sıralanır.</div><div><b>1b: adım adım</b>Soru akıl yürütme adımlarına bölünmüştür. Her adım için ayrı sıralama yapılır.</div><div><b>nDCG@10</b>Doğru belge ilk 10'da mı ve ne kadar üstte? 13 alanın ortalaması alınır.</div></div>
-<p class="lead">Alanlar: bitcoin, cardano, economics, genealogy, history, hsm, iota, law, monero, politics, quant, travel, workplace. Seçimler train'de yapıldı, dev yalnızca raporlama için kullanıldı.</p></section>
+<div class="three"><div><b>Her alanın kendi koleksiyonu</b>Soru yalnızca kendi alanının belgelerinde aranır.</div><div><b>Train ve dev, 70/30</b>Bütün seçimler train'de yapıldı. Dev yalnızca raporlama için kullanıldı.</div><div><b>nDCG@10</b>Doğru belge ilk 10'da mı ve ne kadar üstte? 13 alanın ortalaması alınır.</div></div>
+<p class="lead">Alanlar: bitcoin, cardano, economics, genealogy, history, hsm, iota, law, monero, politics, quant, travel, workplace.</p></section>
 
 <section><h2>Tarih eşleştirmek doğru belgeyi göstermiyor</h2>
 <div class="row" id="dsw"></div><div class="bars" id="dbars"></div><p class="info" id="dinfo"></p></section>
@@ -173,38 +187,46 @@ footer button{min-height:44px;padding:4px 14px}
 const NOTES=[
  {
   "t": "Açılış",
-  "s": 25,
+  "s": 20,
   "p": [
    "Merhaba, biz ChronoFuse ekibiyiz. SemEval-2027'nin birinci görevi olan RETECO'da, zamansal akıl yürütme isteyen sorular için belge getiren bir sistem kurduk. Ben problemi ve veriyi anlatacağım. Ahmet Önder mimariyi, Ömer arama tarafını, Ahmet Kürşat da sonuçları anlatacak."
   ]
  },
  {
-  "t": "Gerçek bir soru",
-  "s": 80,
+  "t": "Problem tanımı",
+  "s": 65,
   "p": [
-   "*Tıkla: \"Belgelerdeki yılları göster\", ardından \"Aramalar ne buldu?\"*",
-   "Veri setinden gerçek bir soruyla başlayalım. Kullanıcı, 2023'te Bitcoin'de blok başına işlem sayısının neden arttığını soruyor. İlk akla gelen çözüm, 2023'ten bahseden belgeleri bulmak.",
-   "Bu sorunun beş doğru belgesi var. İçlerindeki yıllara bakalım. Hiçbirinde 2023 geçmiyor, yalnızca birinde 2021 var. Çünkü cevap bir tarih değil, bir olay: Ordinals denen protokolün çıkışı. Belgeler bu olayı anlatıyor ama yılını yazmıyor.",
-   "Peki klasik aramalar ne yapıyor? Kelime eşleştiren BM25, ilk yüz sonuçta beş belgenin hiçbirini bulamıyor. Anlamsal arama ikisini buluyor, dokuzuncu ve yirmi dokuzuncu sırada. Projenin zorluğu bu örnekte görünüyor."
+   "Önce görevin tanımı. Sisteme zamana dayalı bir soru ve o alanın belgeleri veriliyor. Sistem, hem konusu soruyla ilgili hem de sorunun gerektirdiği döneme uyan belgeleri sıralıyor. Cevap yazmıyor, kanıtı buluyor.",
+   "İki alt görev var. 1a'da sorunun tamamı için tek bir liste veriyoruz. 1b'de soru akıl yürütme adımlarına bölünmüş, her adım için ayrı liste veriyoruz.",
+   "Zorluk şurada: bir belge doğru konuyu ama yanlış dönemi anlatabilir. İçinde bir tarih geçmesi de yetmiyor. Şimdi bunu bir örnekte görelim."
   ]
  },
  {
-  "t": "Görev ve veri",
-  "s": 55,
+  "t": "Gerçek bir soru",
+  "s": 65,
+  "p": [
+   "*Tıkla: \"Belgelerdeki yılları göster\", ardından \"Aramalar ne buldu?\"*",
+   "Bu, veri setinden gerçek bir soru. Kullanıcı, 2023'te Bitcoin'de blok başına işlem sayısının neden arttığını soruyor. İlk akla gelen çözüm, 2023'ten bahseden belgeleri bulmak.",
+   "Bu sorunun beş doğru belgesi var. İçlerindeki yıllara bakalım. Hiçbirinde 2023 geçmiyor, yalnızca birinde 2021 var. Çünkü cevap bir tarih değil, bir olay: Ordinals denen protokolün çıkışı. Belgeler bu olayı anlatıyor ama yılını yazmıyor.",
+   "Peki klasik aramalar ne yapıyor? Kelime eşleştiren BM25, ilk yüz sonuçta beş belgenin hiçbirini bulamıyor. Anlamsal arama ikisini buluyor, dokuzuncu ve yirmi dokuzuncu sırada."
+  ]
+ },
+ {
+  "t": "Veri ve metrik",
+  "s": 35,
   "p": [
    "Veri 13 alandan geliyor: Bitcoin, tarih, hukuk, seyahat gibi StackExchange forumları. Yaklaşık 1,17 milyon belge ve 1.730 soru var. Örnekleme yapmadık, verinin tamamını kullandık.",
-   "İki alt görev var. 1a'da sorunun bütünü için belge sıralıyoruz. 1b'de soru akıl yürütme adımlarına bölünmüş, her adım için ayrı sıralıyoruz.",
-   "Metriğimiz nDCG@10. Doğru belgeler ilk ona girdi mi ve ne kadar üstte, bunu ölçüyor. Tüm seçimleri train üzerinde yaptık, dev'i yalnızca raporlama için kullandık."
+   "Metriğimiz nDCG@10. Doğru belgeler ilk onda ne kadar üstte, bunu ölçüyor. Seçimleri train üzerinde yaptık, dev'i yalnızca raporlama için kullandık."
   ]
  },
  {
   "t": "Tarih eşleştirmek işe yarıyor mu?",
-  "s": 80,
+  "s": 55,
   "p": [
    "*Tıkla: \"Veri\" görünümünden \"Deney\" görünümüne geç.*",
    "Az önceki örnek bir istisna mı diye bütün train setine baktık. İçinde yıl geçen sorularda, doğru belgelerin yüzde 34'ü sorudaki yılla örtüşüyor. BM25'in ilk ona koyduğu yanlış belgelerde bu oran yüzde 43. Yani yıl eşleşmesi, yanlış belgeyi biraz daha fazla işaret ediyor.",
-   "Bunu deneyle de sınadık. Yıl filtresi ekledik, sonuç düştü. Yıllardan bir varlık grafı kurduk, yine düştü. Yılları kural yerine bir dil modeline çıkarttık, o da kazandırmadı. En iyi durumda sonuç değişmedi.",
-   "Bu yüzden nihai sistemde tarih filtresi yok. Onun yerine olayları ve anlamı yakalamaya çalışan bir mimari kurduk. Onu Ahmet Önder anlatacak."
+   "Bunu deneyle de sınadık. Yıl filtresi ve yıl grafı sonucu düşürdü. Yılları bir dil modeline çıkartmak da kazandırmadı.",
+   "Yani tarih eşleştirmek yetmiyor. Bu yüzden olayları ve anlamı arayan bir mimari kurduk. Onu Ahmet Önder anlatacak."
   ]
  },
  {
@@ -320,18 +342,18 @@ const bars=(id,rows,max,f=fmt,info)=>{const t=info?'button':'div';
  $(id).innerHTML=rows.map(r=>`<${t} class="bar ${r[2]||''}" ${info?'aria-pressed="false"':''}><span>${r[0]}</span><i style="--v:${r[1]/max}">${f(r[1])}</i></${t}>`).join('');
  if(info){const bs=[...$(id).children],pick=i=>{bs.forEach((b,j)=>press(b,i===j));$(info).innerHTML=`<b>${rows[i][0]}.</b> ${rows[i][3]}`};bs.forEach((b,i)=>b.onclick=()=>pick(i));pick(rows.findIndex(r=>r[2]==='pt'))}};
 
-// sahne 2
+// sahne 3
 $('docs').innerHTML=[['Inscription ve Ordinals nedir','yok',0],['Witness verisi blok sınırını nasıl genişletti','2021',9],['Ordinals sonrası blok boyutundaki artış','yok',29],['Ordinals verisiyle ücret ve fiyat tahmini','yok',0],['UTXO modeli nasıl çalışır','yok',0]]
  .map(d=>`<div><span>${d[0]}</span><em class="y">Geçen yıl: ${d[1]}</em><em class="r">BM25: ilk 100'de yok<br>Dense: ${d[2]?`<span class="hot">${d[2]}. sıra</span>`:"ilk 100'de yok"}</em></div>`).join('');
 for(const[b,c]of[['by','showy'],['br','showr']])$(b).onclick=()=>press($(b),$('docs').classList.toggle(c));
 
-// sahne 4
+// sahne 5
 const date={Veri:[[['Doğru belgeler',34,'us'],['BM25 ilk 10, yanlış belgeler',42.6,'pt']],60,v=>'%'+String(v).replace('.',','),'Sorudaki yılla (±1) örtüşen belge oranı, içinde yıl geçen train soruları. Yanlış belgeler sorudaki yılı daha sık tekrarlıyor.'],
  Deney:[[['BM25, pasaj (referans)',.197,'us'],['+ yıl önseli',.197],['+ LLM ile dönem filtresi',.195],['+ yıl filtresi',.168,'pt'],['+ varlık ve yıl grafı',.161,'pt']],.25,fmt,"nDCG@10, 1a dev. Yıl önselinin train'de seçilen ağırlığı 0,05, yani neredeyse kapalı. Hiçbiri referansı geçemedi."]};
 const drawDate=k=>{const d=date[k];bars('dbars',d[0],d[1],d[2]);$('dinfo').textContent=d[3];[...$('dsw').children].forEach(b=>press(b,b.textContent===k))};
 $('dsw').innerHTML=Object.keys(date).map(k=>`<button>${k}</button>`).join('');[...$('dsw').children].forEach(b=>b.onclick=()=>drawDate(b.textContent));drawDate('Veri');
 
-// sahne 5: [x,y,w,h,başlık,alt satır,adım,yalnızca]
+// sahne 6: [x,y,w,h,başlık,alt satır,adım,yalnızca]
 const N={corpus:[12,96,130,58,'Belgeler','1,17M',1],pass:[190,46,165,58,'Pasajlar','200 kelime, 2,41M',1],meta:[190,176,165,58,'Metaveri','Qwen3-1.7B',2,'1a'],
  bm:[405,34,170,44,'BM25','',2],emb:[405,86,170,44,'Qwen3-Emb.-0.6B','',2],rir:[405,138,170,44,'ReasonIR-8B','',2],mi:[405,190,170,44,'Metaveri indeksi','',2,'1a'],
  q:[12,346,130,58,'Soru / adım','',3],llm:[190,346,165,58,'Genişletme','Qwen3-8B',3],ag:[405,346,170,58,'Agentic RAG','2 tur, Qwen3-8B',4,'1b'],
@@ -362,12 +384,12 @@ $('aprev').onclick=()=>mv(-1);$('anext').onclick=()=>mv(1);
 $('play').onclick=()=>{if(tm)return stop();step=1;arch();$('play').textContent='Durdur';tm=setInterval(()=>{if(step===6)return stop();step++;arch()},4500)};
 all('[data-sub]').forEach(b=>b.onclick=()=>{sub=b.dataset.sub;arch()});arch();
 
-// sahne 6
+// sahne 7
 $('page').innerHTML=Array.from({length:60},(_,i)=>`<i class="${i===31?'best':''}"></i>`).join('');
 const pg=s=>{$('page').classList.toggle('split',s);press($('pd'),!s);press($('pp'),s);$('pv').textContent=s?'.197':'.115';$('pcap').textContent=s?'Belge, en iyi pasajının puanını alır (MaxP).':'Uzun belge tek parça puanlanır. İşe yarayan paragraf kaybolur.'};
 $('pd').onclick=()=>pg(false);$('pp').onclick=()=>pg(true);pg(false);
 
-// sahne 7
+// sahne 8
 const MK=["Görev", "Çalışma", "Maliyet", "Sonuç"];
 const M=[["ReasonIR-8B", "8B", "bf16", ["Akıl yürütme gerektiren aramalar için eğitilmiş getirici. Llama-3.1-8B tabanlı.", "Pasajda 512, sorguda 1.024 token okur. Vektörler fp16 saklanır, en iyi pasaj belgenin puanı olur.", "2,41M pasaj için 20 GPU-saat, projenin en pahalı aşaması.", "1a .315, 1b .326. En güçlü tekil getirici."]],
  ["Qwen3-8B", "8B", "bf16", ["Sorguyu genişletir, agentic aramada sonuçları okuyup yeni sorgu yazar, wiki sayfalarını üretir.", "vLLM, düşünme modu kapalı, greedy. Genişletmeler ve agent yanıtları JSON şemasına bağlı.", "1.730 soruyu genişletmek geçiş başına 9 dakika.", "Agentic RAG ile 1a ve 1b'de .359."]],
@@ -380,19 +402,19 @@ const M=[["ReasonIR-8B", "8B", "bf16", ["Akıl yürütme gerektiren aramalar iç
 $('models').innerHTML=M.map(m=>`<tr><td><button aria-pressed="false">${m[0]}</button></td><td>${m[1]}</td><td>${m[2]}</td></tr>`).join('');
 const mb=[...$('models').querySelectorAll('button')],pm=i=>{mb.forEach((b,j)=>press(b,i===j));$('minfo').innerHTML=`<h3>${M[i][0]}</h3><dl>${M[i][3].map((x,k)=>x?`<dt>${MK[k]}</dt><dd>${x}</dd>`:'').join('')}</dl>`};mb.forEach((b,i)=>b.onclick=()=>pm(i));pm(0);
 
-// sahne 8, 10, 12
+// sahne 9, 11, 13
 bars('qbars',[['BM25, pasaj',.197,'','Genişletme yok, karşılaştırma için.'],['Alt sorgular',.218,'','Soru üç alt sorguya ve bir olay zincirine bölünür. Her biri BM25 ile aranır, listeler RRF ile birleşir.'],['Varsayımsal cevap',.242,'','query2doc: model kısa bir cevap yazar, onunla aranır. BM25 geri bildirimi olan sürüm.'],['Komşu olaylar',.278,'pt','Sorudaki olayın nedenleri, öncesi, sonrası ve eş zamanlı gelişmeler: 4 ila 6 olay. Her biri BM25 ve dense ile aranır. Recall@100 .750.'],['ReasonIR',.315,'','Genişletme yok. Tek başına en güçlü getirici.'],['ReasonIR + akıl yürütme',.336,'','Qwen3-8B\'nin akıl yürütme metni sorguya eklenir. ReasonIR\'a göre fark dev\'de istatistiksel olarak anlamlı değil.']],.4,fmt,'qinfo');
 bars('rbars',[['Graf RAG',.048,'pt'],['LLM wiki',.123,'pt'],['LLM wiki + bir link',.151,'pt'],['Metaveri BM25',.184],['Klasik vektör RAG',.297],['Agentic RAG',.359,'us']],.4);
 bars('rrbars',[['Sıralayıcı yok',.281],['MiniLM-L12',.179,'pt'],['BGE-v2-m3',.215,'pt'],['Qwen3-Reranker-0.6B',.283,'us'],['Qwen3-Reranker-4B',.352,'us']],.4);
 
-// sahne 9
+// sahne 10
 const L=[['Başlangıç','ReasonIR ve komşu olay listeleri'],['Okuma','İlk 5 yeni belge'],['Eksik bilgi','İlgilileri işaretle, eksiği yaz'],['Yeni arama','3 sorgu, BM25 ⊕ dense'],['Birleştirme','RRF ile tek liste']];
 const S=[[0,'İlk liste hazır. 1b\'de başlangıç, adımın kendi ReasonIR aramasıdır.',0],[1,'1. tur: Qwen3-8B sonuçları okur.',0],[2,'1. tur: işe yarayan belgeleri işaretler ve hangi kanıtın eksik olduğunu yazar.',0],[3,'1. tur: eksik kanıt için üç yeni sorgu arar.',3],[1,'2. tur: yeni gelen sonuçları okur.',3],[2,'2. tur: yeniden işaretler, hâlâ eksik olanı yazar.',3],[3,'2. tur: üç sorgu daha arar.',6],[4,'Bütün listeler birleşir. Başlangıç listesi ve işaretlenen belgeler iki kat ağırlık alır.',6]];
 $('loop').innerHTML=L.map(l=>`<div><b>${l[0]}</b>${l[1]}</div>`).join('');let ls=0;
 const lp=()=>{[...$('loop').children].forEach((d,i)=>d.classList.toggle('now',i===S[ls][0]));$('linfo').textContent=S[ls][1];$('lq').textContent=S[ls][2]};
 $('lnext').onclick=()=>{ls=(ls+1)%S.length;lp()};$('lreset').onclick=()=>{ls=0;lp()};lp();
 
-// sahne 11
+// sahne 12
 const C=[['BM25','ACEBD',1],['Dense','BADCE',1],['ReasonIR','BDAEC',1]];
 const rrf=()=>{const s={};for(const[,o,w]of C)[...o].forEach((d,i)=>s[d]=(s[d]||0)+w/(61+i));
  $('fin').innerHTML=Object.entries(s).sort((a,b)=>b[1]-a[1]).map(([d,v])=>`<li><span>Belge ${d}</span><span>${(v*1000).toFixed(2).replace('.',',')}</span></li>`).join('');
@@ -400,7 +422,7 @@ const rrf=()=>{const s={};for(const[,o,w]of C)[...o].forEach((d,i)=>s[d]=(s[d]||
 $('chs').innerHTML=C.map(c=>`<div class="ch"><b>${c[0]}</b><button aria-label="${c[0]} ağırlığı"></button><span>${c[1]}</span></div>`).join('');
 [...$('chs').querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>{C[i][2]={1:.5,.5:0,0:1}[C[i][2]];rrf()});rrf();
 
-// sahne 13, 14
+// sahne 14, 15
 const R={'1a':['Baz çizgisinin 3,4 katı: .115\'ten .387\'ye',[['Resmi BM25',.115],['BM25, pasaj',.197],['Qwen3-Embedding',.297],['ReasonIR-8B',.315],['Hibrit havuz',.346],['ChronoFuse',.387,'us']],'Agentic kanal havuzu .346\'dan .368\'e çıkarıyor. 4B sıralayıcıdan sonra ise agentic\'li sistem .377, agentic\'siz .387. Recall@100 ikisinde de aynı (.782 ve .783). Train skoru da agentic\'siz havuzu seçti.'],
  '1b':['Adımlarda baz çizgisinin 3,1 katı: .118\'den .365\'e',[['Resmi BM25',.118],['BM25, pasaj',.223],['Qwen3-Embedding',.314],['ReasonIR-8B',.326],['Agentic RAG',.359],['Hibrit havuz',.364],['ChronoFuse',.365,'us']],'Kazancın neredeyse tamamı havuzdan geliyor. BGE sıralayıcının katkısı çok küçük. 4B sıralayıcı burada çalıştırılamadı.']};
 const res=k=>{$('rh').textContent=R[k][0];bars('resbars',R[k][1],.42);$('resinfo').textContent=R[k][2];all('[data-res]').forEach(b=>press(b,b.dataset.res===k))};all('[data-res]').forEach(b=>b.onclick=()=>res(b.dataset.res));res('1a');
@@ -408,7 +430,7 @@ const TT={'1a':['TEMPO sorularında en iyi tekil getiriciyi geçtik',[['ReasonIR
 const tem=k=>{$('th').textContent=TT[k][0];bars('tbars',TT[k][1],44,v=>v.toFixed(1).replace('.',','));all('[data-tem]').forEach(b=>press(b,b.dataset.tem===k))};all('[data-tem]').forEach(b=>b.onclick=()=>tem(b.dataset.tem));tem('1a');
 
 // gezinme, not, sayaç
-const T=[['Ayşegül Terzi','Problem ve veri',0],['Ahmet Önder Önlü','Mimari ve modeller',4],['Ömer Kürşat Uçarer','Arama stratejileri',7],['Ahmet Kürşat Sonkur','Sıralama ve sonuçlar',11]];
+const T=[['Ayşegül Terzi','Problem ve veri',0],['Ahmet Önder Önlü','Mimari ve modeller',5],['Ömer Kürşat Uçarer','Arama stratejileri',8],['Ahmet Kürşat Sonkur','Sıralama ve sonuçlar',12]];
 const sec=all('section');let cur=-1,sp=-1,left=240,run=0;
 $('tabs').innerHTML=T.map(t=>`<button>${t[1]}<br>${t[0]}</button>`).join('');
 const clock=()=>{const a=Math.abs(left);$('time').textContent=(left<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0')+(run?'':' ▸');$('time').classList.toggle('low',left<=30)};
